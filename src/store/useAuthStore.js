@@ -16,7 +16,7 @@ export const useAuthStore = create((set, get) => ({
     set({ isLoading: true, error: null });
 
     try {
-      const response = await verifyOtp({ email, otp });
+      const response = await verifyOtp({ email, otp, role: "staff" });
       const { access_token } = response.data;
       const role = response?.data?.user?.role;
       const user = response?.data?.user;
