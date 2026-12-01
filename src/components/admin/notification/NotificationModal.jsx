@@ -33,8 +33,16 @@ import { tr } from "zod/v4/locales";
 
 
 
-const SinglePillGroup = ({ label, options, selected, onChange, valueKey = "_id", labelKey = "name" }) => (
-  <div className="space-y-2">
+const SinglePillGroup = ({
+  label,
+  options,
+  selected,
+  onChange,
+  valueKey = "_id",
+  labelKey = "name",
+  disabled = false,
+}) => (
+  <div className={`space-y-2 ${disabled ? "opacity-50 pointer-events-none" : ""}`}>
     <Label className="text-sm font-medium">{label}</Label>
     <div className="flex flex-wrap gap-1.5">
       {options?.map((opt, i) => {
@@ -47,6 +55,7 @@ const SinglePillGroup = ({ label, options, selected, onChange, valueKey = "_id",
           <button
             key={val || i}
             type="button"
+            disabled={disabled}
             onClick={() => onChange(isSelected ? "" : val)}
             className={`px-3 py-1 text-xs rounded-full border transition-colors ${
               isSelected
@@ -78,7 +87,24 @@ const AudienceFilters = ({
   batchesData,
   componentsData,
   academicYearsData,
-}) => (
+}) => {
+  const { t } = useTranslation();
+  const audienceHint = batch
+    ? t(
+        "admin.notification.batchAudienceHint",
+        "Whole batch (approved/enrolled), including location overrides. Module filter is not used.",
+      )
+    : component
+      ? t(
+          "admin.notification.moduleAudienceHint",
+          "Recipients are students assigned this module (removed modules excluded).",
+        )
+      : t(
+          "admin.notification.batchOrModuleHint",
+          "Choose Batch or Module (not both). Batch = whole batch; Module = students assigned that module.",
+        );
+
+  return (
   <div className="space-y-4">
     <SinglePillGroup label="Language Group" options={languagesData?.data || []} selected={language} onChange={onLanguageChange} />
     <SinglePillGroup label="Year/Level" options={[1,2,3,4,5].map(y => ({ id: String(y), label: String(y) }))} valueKey="id" labelKey="label" selected={year} onChange={onYearChange} />
@@ -99,24 +125,30 @@ const AudienceFilters = ({
         labelKey="displayName"
       />
     )}
-    {program && batchesData?.data?.length > 0 && (
-      <SinglePillGroup
-        label="Batch"
-        options={batchesData.data}
-        selected={batch}
-        onChange={onBatchChange}
-      />
-    )}
     {program && (
-      <SinglePillGroup
-        label="Modules"
-        options={componentsData?.data || []}
-        selected={component}
-        onChange={onComponentChange}
-      />
+      <div className="space-y-3">
+        {batchesData?.data?.length > 0 && (
+          <SinglePillGroup
+            label="Batch"
+            options={batchesData.data}
+            selected={batch}
+            onChange={onBatchChange}
+            disabled={!!component}
+          />
+        )}
+        <SinglePillGroup
+          label="Modules"
+          options={componentsData?.data || []}
+          selected={component}
+          onChange={onComponentChange}
+          disabled={!!batch}
+        />
+        <p className="text-xs text-muted-foreground">{audienceHint}</p>
+      </div>
     )}
   </div>
-);
+  );
+};
 
 const NotificationModal = ({ open, onClose, notification = null }) => {
   const { t } = useTranslation();
@@ -249,6 +281,8 @@ const NotificationModal = ({ open, onClose, notification = null }) => {
       setSelectedProgram(filters.course || "");
       setSelectedComponent(filters.component || "");
       setSelectedAcademicYear(filters.academic_year || "");
+      // Module and Batch are exclusive; saved audiences use filters only
+      if (filters.component) setSelectedBatch("");
     } else {
       setScYear(filters.year || "");
       setScLanguage(filters.language || "");
@@ -257,6 +291,7 @@ const NotificationModal = ({ open, onClose, notification = null }) => {
       setScProgram(filters.course || "");
       setScComponent(filters.component || "");
       setScAcademicYear(filters.academic_year || "");
+      if (filters.component) setScBatch("");
       setIsGlobal(false);
     }
   };
@@ -301,7 +336,28 @@ const NotificationModal = ({ open, onClose, notification = null }) => {
     } else {
       setScProgram(val); setScBatch(""); setScComponent("");
     }
-  }
+  };
+
+  // Batch and Module are mutually exclusive (Batch overrides filters on submit)
+  const handleBatchChange = (val) => {
+    if (category === "notification") {
+      setSelectedBatch(val);
+      if (val) setSelectedComponent("");
+    } else {
+      setScBatch(val);
+      if (val) setScComponent("");
+    }
+  };
+
+  const handleComponentChange = (val) => {
+    if (category === "notification") {
+      setSelectedComponent(val);
+      if (val) setSelectedBatch("");
+    } else {
+      setScComponent(val);
+      if (val) setScBatch("");
+    }
+  };
 
   // When year changes
   const handleYearChange = (val) => {
@@ -322,16 +378,19 @@ const NotificationModal = ({ open, onClose, notification = null }) => {
       resetAll();
 
       if (notification) {
+        if (notification.filters) {
+          applySavedAudience(notification.filters);
+        }
+        // Batch takes precedence over Module when both exist on an existing draft
         if (notification.meta?.batch_id) {
           if (notification.type === "student_corner") {
             setScBatch(notification.meta.batch_id);
+            setScComponent("");
             setIsGlobal(false);
           } else {
             setSelectedBatch(notification.meta.batch_id);
+            setSelectedComponent("");
           }
-        }
-        if (notification.filters) {
-          applySavedAudience(notification.filters);
         }
       }
     } else {
@@ -706,9 +765,9 @@ const NotificationModal = ({ open, onClose, notification = null }) => {
                       program={category === "notification" ? selectedProgram : scProgram}
                       onProgramChange={handleProgramChange}
                       batch={category === "notification" ? selectedBatch : scBatch}
-                      onBatchChange={category === "notification" ? setSelectedBatch : setScBatch}
+                      onBatchChange={handleBatchChange}
                       component={category === "notification" ? selectedComponent : scComponent}
-                      onComponentChange={category === "notification" ? setSelectedComponent : setScComponent}
+                      onComponentChange={handleComponentChange}
                       academicYear={category === "notification" ? selectedAcademicYear : scAcademicYear}
                       onAcademicYearChange={category === "notification" ? setSelectedAcademicYear : setScAcademicYear}
                       languagesData={languagesData}
