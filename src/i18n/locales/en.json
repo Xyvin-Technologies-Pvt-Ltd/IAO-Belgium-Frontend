@@ -824,6 +824,7 @@
         "addAllFailed": "Failed to add these records to To send",
         "credits": "Credits {{record}}",
         "replaces": "New location — {{creditNote}} already credits the original",
+        "together": "Sent with {{creditNote}} as one entry — the Mollie top-up, so xCore matches it",
         "noGl": "No GL"
       },
       "history": {
