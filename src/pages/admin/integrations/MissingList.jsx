@@ -151,7 +151,11 @@ const MissingList = ({ isConnected, canModify, filters = {}, filtersActive = fal
                       <div className="font-mono text-xs text-muted-foreground">{row.payment_uid}</div>
                     ) : null}
                     {row.kind === "switch_invoice" && row.credit_note_uid ? (
-                      <div className="text-xs text-muted-foreground">{k("replaces", { creditNote: row.credit_note_uid })}</div>
+                      <div className="text-xs text-muted-foreground">
+                        {row.combined
+                          ? k("together", { creditNote: row.credit_note_uid })
+                          : k("replaces", { creditNote: row.credit_note_uid })}
+                      </div>
                     ) : null}
                     {row.kind === "credit_note" && (row.invoice_uid || row.payment_uid) ? (
                       <div className="text-xs text-muted-foreground">
