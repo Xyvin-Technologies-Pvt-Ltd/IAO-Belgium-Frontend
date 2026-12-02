@@ -109,7 +109,9 @@ const PracticalExamDetail = () => {
   }
 
   const exam = examData.data;
-  const isAccepted = exam.teacher_status === "accepted" || exam.is_accepted;
+  const teacherStatus = exam.teacher_status || "pending";
+  const isAccepted = teacherStatus === "accepted" || exam.is_accepted;
+  const canRespondToAssignment = teacherStatus === "pending";
 
   const handleStatusUpdate = async (status) => {
     try {
@@ -133,7 +135,7 @@ const PracticalExamDetail = () => {
   return (
     <div className="space-y-6 mt-4">
       {/* Teacher Assignment Acceptance Banner */}
-      {!isAccepted && (
+      {canRespondToAssignment && (
         <div className="p-4 border border-amber-200 bg-amber-50 dark:bg-amber-950/30 dark:border-amber-900 rounded-xl flex flex-wrap items-center justify-between gap-4 text-amber-900 dark:text-amber-200">
           <div className="flex items-center gap-3">
             <AlertCircle className="w-5 h-5 shrink-0 text-amber-600" />

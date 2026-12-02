@@ -10,9 +10,14 @@ export const updateFkfConfig = async (data) => {
   return response.data;
 };
 
-export const getFkfStudentModules = async (studentId) => {
+export const getFkfStudentModules = async (studentId, params = {}) => {
   const response = await axiosInstance.get(
     `/fkf/students/${studentId}/modules`,
+    {
+      params: params.application_id
+        ? { application_id: params.application_id }
+        : undefined,
+    },
   );
   return response.data;
 };
