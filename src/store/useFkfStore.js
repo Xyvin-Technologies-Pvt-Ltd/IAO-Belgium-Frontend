@@ -99,10 +99,17 @@ export const useExportFkfStudents = () =>
     },
   });
 
-export const useGetFkfStudentModules = (studentId, options = {}) =>
+export const useGetFkfStudentModules = (
+  studentId,
+  applicationId = null,
+  options = {},
+) =>
   useQuery({
-    queryKey: ["fkf-student-modules", studentId],
-    queryFn: () => getFkfStudentModules(studentId),
+    queryKey: ["fkf-student-modules", studentId, applicationId || null],
+    queryFn: () =>
+      getFkfStudentModules(studentId, {
+        ...(applicationId ? { application_id: applicationId } : {}),
+      }),
     enabled: Boolean(studentId),
     ...options,
   });

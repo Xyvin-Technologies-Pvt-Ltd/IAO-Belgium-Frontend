@@ -231,8 +231,9 @@ const FkfManagement = () => {
   );
 
   const studentId = selectedStudent?._id || "";
+  const selectedApplicationId = selectedStudent?.application_id || "";
   const { data: modulesRes, isLoading: modulesLoading } =
-    useGetFkfStudentModules(studentId, {
+    useGetFkfStudentModules(studentId, selectedApplicationId, {
       enabled: Boolean(studentId) && invoiceOpen,
       retry: false,
     });
@@ -414,8 +415,12 @@ const FkfManagement = () => {
       setter([]);
       return;
     }
-    setter(rows.map((s) => String(s._id)));
+    // Deduplicate user ids — dual-enrollment rows share the same student _id
+    setter([...new Set(rows.map((s) => String(s._id)))]);
   };
+
+  const rowKey = (student) =>
+    String(student.application_id || student._id);
 
   const openSendInvoice = (student) => {
     setSelectedStudent(student);
@@ -498,6 +503,9 @@ const FkfManagement = () => {
         component_id: componentId,
         subsidized_amount: Number(subsidizedAmount),
         currency: selectedModule?.currency || "EUR",
+        ...(selectedApplicationId
+          ? { application_id: selectedApplicationId }
+          : {}),
       },
       {
         onSuccess: () => {
@@ -778,7 +786,7 @@ const FkfManagement = () => {
                       String(student._id),
                     );
                     return (
-                      <TableRow key={student._id}>
+                      <TableRow key={rowKey(student)}>
                         <TableCell>
                           <Checkbox
                             checked={checked}
@@ -983,7 +991,7 @@ const FkfManagement = () => {
                       String(student._id),
                     );
                     return (
-                      <TableRow key={student._id}>
+                      <TableRow key={rowKey(student)}>
                         <TableCell>
                           <Checkbox
                             checked={checked}
@@ -1428,9 +1436,15 @@ const FkfManagement = () => {
                 {selectedStudent?.uid ? ` (${selectedStudent.uid})` : ""}
               </p>
               <p className="text-muted-foreground">
-                {selectedStudent?.postal_code
-                  ? `PLZ ${selectedStudent.postal_code}`
-                  : ""}
+                {[
+                  selectedStudent?.program,
+                  selectedStudent?.batch,
+                  selectedStudent?.postal_code
+                    ? `PLZ ${selectedStudent.postal_code}`
+                    : "",
+                ]
+                  .filter(Boolean)
+                  .join(" · ")}
               </p>
             </div>
 
