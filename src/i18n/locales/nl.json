@@ -6,7 +6,7 @@
       "dashboard": "Dashboard",
       "myCourses": "Mijn opleidingen",
       "myApp": "Mijn APP",
-      "invoices": "Onkostennota’s",
+      "invoices": "Kostennota’s",
       "assessment": "Toetsing"
     },
     "dropdown": {
@@ -29,7 +29,7 @@
       "exams": "Examens",
       "otherExams": "Overige examens",
       "practicalExams": "Praktijkexamens",
-      "proformaInvoices": "Mijn pro-formaonkostennota’s"
+      "proformaInvoices": "Mijn pro-formakostennota’s"
     },
     "admin": {
       "title": "Beheerdersportaal",
@@ -60,7 +60,7 @@
       "teacherManagement": "Docentenbeheer",
       "studentManagement": "Studentenbeheer",
       "financeReports": "Financiële rapporten",
-      "customInvoices": "Aangepaste onkostennota’s",
+      "customInvoices": "Aangepaste kostennota’s",
       "fkf": "Fachkursförderung",
       "adminManagement": "Beheerdersbeheer",
       "roleManagement": "Rolbeheer",
@@ -71,10 +71,10 @@
       "questionBanks": "Vragenbanken",
       "exams": "Examens",
       "results": "Resultaten",
-      "createInvoice": "Aangepaste onkostennota aanmaken",
-      "proformaInvoices": "Pro-formaonkostennota’s voor docenten",
+      "createInvoice": "Aangepaste kostennota aanmaken",
+      "proformaInvoices": "Pro-formakostennota’s voor docenten",
       "proformaSettings": "Proforma-tarieven & instellingen",
-      "archiveInvoices": "Onkostennota’s"
+      "archiveInvoices": "Kostennota’s"
     },
     "user": {
       "loading": "Laden...",
@@ -82,7 +82,7 @@
       "signOut": "Afmelden"
     },
     "student": {
-      "invoices": "Onkostennota’s"
+      "invoices": "Kostennota’s"
     }
   },
   "languages": {
@@ -227,8 +227,8 @@
     "searchRoles": "Docentrollen zoeken...",
     "paymentId": "Betalings-ID",
     "transactionId": "Transactie-ID",
-    "expenseNoteId": "Onkostennota-ID",
-    "invoiceId": "ID van de onkostennota",
+    "expenseNoteId": "Kostennota-ID",
+    "invoiceId": "ID van de kostennota",
     "receiptId": "Ontvangstbewijs-ID",
     "downloadReceipt": "Ontvangstbewijs downloaden",
     "studentName": "Naam student",
@@ -278,8 +278,8 @@
       "sending": "Versturen...",
       "cancel": "Annuleren"
     },
-    "invoice": "Onkostennota",
-    "invoiceReference": "Referentie van de onkostennota",
+    "invoice": "Kostennota",
+    "invoiceReference": "Referentie van de kostennota",
     "adding": "Adding...",
     "all": "All",
     "applyFilters": "Apply Filters",
@@ -341,7 +341,7 @@
       "admissionFee": "Inschrijvingsgeld",
       "modulePurchase": "Module-aankoop",
       "locationSwitch": "Locatiewissel",
-      "customInvoice": "Aangepaste onkostennota",
+      "customInvoice": "Aangepaste kostennota",
       "resitPurchase": "Herhalingsexamen",
       "thesisPurchase": "Thesis aankoop",
       "other": "Overig"
@@ -353,7 +353,7 @@
       "noPaymentAnalyticsFound": "Geen betalingsanalyse gevonden",
       "loadingAnalytics": "Analysegegevens laden...",
       "loadAnalyticsFailed": "Laden van analysegegevens mislukt",
-      "noCustomInvoicesFound": "Geen aangepaste onkostennota’s gevonden."
+      "noCustomInvoicesFound": "Geen aangepaste kostennota’s gevonden."
     },
     "reports": {
       "all": {
@@ -382,54 +382,54 @@
         "amountHint": "Totalen gebruiken het rapportbedrag (zelfde als Stad/Programma/Groep): gecrediteerde facturen tellen alleen de fee; balance-due top-ups worden niet dubbel geteld met de locatiewissel-factuur."
       },
       "createInvoice": {
-        "title": "Aangepaste onkostennota aanmaken",
+        "title": "Aangepaste kostennota aanmaken",
         "student": "Student selecteren",
         "searchStudent": "Zoeken naar een student...",
-        "invoiceTitle": "Titel / omschrijving van de onkostennota",
+        "invoiceTitle": "Titel / omschrijving van de kostennota",
         "titlePlaceholder": "bijv. Semester Fee, Scholarship Adjustment",
-        "submit": "Aangepaste onkostennota aanmaken"
+        "submit": "Aangepaste kostennota aanmaken"
       },
       "customInvoices": {
-        "title": "Aangepaste onkostennota’s"
+        "title": "Aangepaste kostennota’s"
       },
       "fkf": {
-        "description": "Gesubsidieerde module-onkostennota’s aanmaken voor in aanmerking komende studenten"
+        "description": "Gesubsidieerde module-kostennota’s aanmaken voor in aanmerking komende studenten"
       }
     },
-    "noCustomInvoicesFound": "Geen aangepaste onkostennota’s gevonden.",
+    "noCustomInvoicesFound": "Geen aangepaste kostennota’s gevonden.",
     "createInvoice": {
-      "title": "Aangepaste onkostennota aanmaken",
-      "invoiceTitle": "Titel / omschrijving van de onkostennota",
-      "submit": "Aangepaste onkostennota aanmaken"
+      "title": "Aangepaste kostennota aanmaken",
+      "invoiceTitle": "Titel / omschrijving van de kostennota",
+      "submit": "Aangepaste kostennota aanmaken"
     },
     "customInvoices": {
-      "title": "Aangepaste onkostennota’s"
+      "title": "Aangepaste kostennota’s"
     },
     "fkf": {
-      "createTab": "Onkostennota aanmaken",
-      "createButton": "FKF-onkostennota aanmaken",
-      "sendInvoice": "FKF-onkostennota verzenden",
-      "previewInvoices": "Voorbeeld van onkostennota’s",
-      "sendNInvoices": "{{count}} onkostennota’s verzenden",
-      "invoice": "Onkostennota",
-      "bulkSendConfirm": "{{count}} onkostennota’s verzenden",
-      "noInvoicesSent": "Nog geen FKF-onkostennota’s verzonden.",
-      "cancelHint": "Dit annuleert de onbetaalde subsidie-onkostennota. De student ziet dit aanbod niet meer. Betaalde subsidies kunnen niet worden geannuleerd.",
+      "createTab": "Kostennota aanmaken",
+      "createButton": "FKF-kostennota aanmaken",
+      "sendInvoice": "FKF-kostennota verzenden",
+      "previewInvoices": "Voorbeeld van kostennota’s",
+      "sendNInvoices": "{{count}} kostennota’s verzenden",
+      "invoice": "Kostennota",
+      "bulkSendConfirm": "{{count}} kostennota’s verzenden",
+      "noInvoicesSent": "Nog geen FKF-kostennota’s verzonden.",
+      "cancelHint": "Dit annuleert de onbetaalde subsidie-kostennota. De student ziet dit aanbod niet meer. Betaalde subsidies kunnen niet worden geannuleerd.",
       "toasts": {
-        "created": "FKF-onkostennota aangemaakt en e-mail verzonden",
-        "createFailed": "Aanmaken van FKF-onkostennota mislukt",
-        "previewFailed": "Voorbeeld van FKF-onkostennota’s mislukt",
-        "bulkFailed": "Bulkaanmaak van FKF-onkostennota’s mislukt",
-        "bulkPartialFailed": "{{failed}} van {{total}} onkostennota’s mislukt"
+        "created": "FKF-kostennota aangemaakt en e-mail verzonden",
+        "createFailed": "Aanmaken van FKF-kostennota mislukt",
+        "previewFailed": "Voorbeeld van FKF-kostennota’s mislukt",
+        "bulkFailed": "Bulkaanmaak van FKF-kostennota’s mislukt",
+        "bulkPartialFailed": "{{failed}} van {{total}} kostennota’s mislukt"
       },
-      "subtitle": "In aanmerking komende studenten, gesubsidieerde onkostennota’s en postconfiguratie."
+      "subtitle": "In aanmerking komende studenten, gesubsidieerde kostennota’s en postconfiguratie."
     },
     "hub": {
-      "thirdPartyDesc": "Regelingen beheren waarbij onkostennota’s van studenten door een derde worden betaald"
+      "thirdPartyDesc": "Regelingen beheren waarbij kostennota’s van studenten door een derde worden betaald"
     },
     "toasts": {
-      "manualCreated": "Handmatige onkostennota aangemaakt!",
-      "createFailed": "Aanmaken van onkostennota mislukt"
+      "manualCreated": "Handmatige kostennota aangemaakt!",
+      "createFailed": "Aanmaken van kostennota mislukt"
     },
     "moduleReports": {
       "columns": {
@@ -1785,7 +1785,7 @@
       "thesis": "Thesis",
       "documents": "Documenten",
       "notesAndAttachments": "Notities & Bijlagen",
-      "invoices": "Onkostennota’s"
+      "invoices": "Kostennota’s"
     },
     "thesis": {
       "loading": "Theses laden...",
@@ -1832,8 +1832,8 @@
       "missed": "Afwezig",
       "unmarked": "Niet gemarkeerd",
       "billingMethod": "Facturering",
-      "viewInvoice": "Onkostennota bekijken",
-      "downloadInvoice": "Onkostennota downloaden",
+      "viewInvoice": "Kostennota bekijken",
+      "downloadInvoice": "Kostennota downloaden",
       "specialExceptions": "Speciale uitzonderingen",
       "configureExceptions": "Configureren",
       "noExceptions": "Geen uitzonderingen geconfigureerd. Standaard exameninstellingen zijn van toepassing.",
@@ -1842,8 +1842,8 @@
       "attendanceLoadFailed": "Laden van aanwezigheid mislukt",
       "configureExceptionsTitle": "Speciale uitzonderingen configureren",
       "configureExceptionsHint": "Selecteer alle medische aandoeningen of leerproblemen die op deze student van toepassing zijn. Het systeem past automatisch het maximum aan extra minuten toe op hun examens.",
-      "outstandingInvoices": "Openstaande onkostennota’s",
-      "noInvoices": "Geen onkostennota’s gevonden"
+      "outstandingInvoices": "Openstaande kostennota’s",
+      "noInvoices": "Geen kostennota’s gevonden"
     },
     "billing": {
       "personal": "Persoonlijk",
@@ -1897,7 +1897,7 @@
       "idCard": "ID-kaart geüpload",
       "qualificationCert": "Kwalificatiecertificaat",
       "flags": "Markeringen",
-      "outstandingInvoices": "Openstaande onkostennota’s",
+      "outstandingInvoices": "Openstaande kostennota’s",
       "missedModules": "Gemiste modules (afwezig of niet gekocht)",
       "unpurchasedModules": "Alleen niet gekochte modules",
       "fachkursfoerderung": "In aanmerking voor Fachkursförderung",
@@ -3176,25 +3176,25 @@
     }
   },
   "proforma": {
-    "title": "Pro-formaonkostennota’s",
-    "myInvoices": "Mijn pro-formaonkostennota’s",
-    "teacherInvoices": "Pro-formaonkostennota’s voor docenten",
+    "title": "Pro-formakostennota’s",
+    "myInvoices": "Mijn pro-formakostennota’s",
+    "teacherInvoices": "Pro-formakostennota’s voor docenten",
     "settings": {
-      "includedOn": "Opgenomen in onkostennota’s",
-      "excludedFrom": "Uitgesloten van onkostennota’s",
-      "masterTitle": "Hoofdinstellingen pro-formaonkostennota",
-      "disabledRegions": "Uitgeschakelde regio’s blokkeren het genereren van onkostennota’s"
+      "includedOn": "Opgenomen in kostennota’s",
+      "excludedFrom": "Uitgesloten van kostennota’s",
+      "masterTitle": "Hoofdinstellingen pro-formakostennota",
+      "disabledRegions": "Uitgeschakelde regio’s blokkeren het genereren van kostennota’s"
     },
-    "financeCardDescription": "Verzonden, bijgewerkte en ondertekende pro-formaonkostennota’s van docenten opvolgen",
-    "backToList": "Terug naar onkostennota’s",
+    "financeCardDescription": "Verzonden, bijgewerkte en ondertekende pro-formakostennota’s van docenten opvolgen",
+    "backToList": "Terug naar kostennota’s",
     "backToQueue": "Terug naar proforma-wachtrij",
-    "loading": "Pro-formaonkostennota laden...",
-    "loadingDetails": "Details van pro-formaonkostennota laden...",
-    "loadFailed": "Laden van pro-formaonkostennota mislukt",
-    "notFound": "Onkostennota niet gevonden",
+    "loading": "Pro-formakostennota laden...",
+    "loadingDetails": "Details van pro-formakostennota laden...",
+    "loadFailed": "Laden van pro-formakostennota mislukt",
+    "notFound": "Kostennota niet gevonden",
     "previewAndSign": "Voorbeeld en ondertekenen",
     "downloadPdf": "PDF downloaden",
-    "viewInvoice": "Onkostennota bekijken",
+    "viewInvoice": "Kostennota bekijken",
     "print": "Afdrukken",
     "sendToFinance": "Naar financiën sturen",
     "sending": "Verzenden...",
@@ -3206,7 +3206,7 @@
     "bankAccountProfile": "Bankrekening (profiel)",
     "iban": "IBAN",
     "company": "Bedrijf",
-    "invoiceCompany": "Bedrijfsgegevens voor de onkostennota",
+    "invoiceCompany": "Bedrijfsgegevens voor de kostennota",
     "companyAddress": "Bedrijfsadres",
     "additionalInfo1": "Extra info 1",
     "additionalInfo2": "Extra info 2",
@@ -3237,15 +3237,15 @@
       "open": "Open"
     },
     "sign": {
-      "invoiceDetails": "Gegevens van de onkostennota",
-      "previewInvoiceTitle": "Voorbeeld van de onkostennota",
-      "invoiceSigned": "Onkostennota ondertekend",
+      "invoiceDetails": "Gegevens van de kostennota",
+      "previewInvoiceTitle": "Voorbeeld van de kostennota",
+      "invoiceSigned": "Kostennota ondertekend",
       "stepOf": "Stap {{step}} van 2 · {{number}} · €{{amount}}",
-      "infoBanner": "De onkostennota wordt op basis van deze gegevens opgesteld. Pas ze hieronder aan indien nodig.",
+      "infoBanner": "De kostennota wordt op basis van deze gegevens opgesteld. Pas ze hieronder aan indien nodig.",
       "noAddress": "Geen adres bekend",
       "bankAccountIban": "Bankrekening (IBAN)",
       "bankPlaceholder": "bijv. NL91ABNA0417164300",
-      "differentDetails": "Onkostennota met andere gegevens opstellen",
+      "differentDetails": "Kostennota met andere gegevens opstellen",
       "companyName": "Bedrijfsnaam",
       "companyNamePlaceholder": "Bedrijfsnaam",
       "address": "Adres",
@@ -3256,15 +3256,15 @@
       "additionalInfo2": "Extra info 2",
       "optional": "Optioneel",
       "additionalInfoPlaceholder": "bijv. btw-nummer, KvK-nummer, contact-e-mail",
-      "additionalInfoHelp": "…Wordt alleen op de onkostennota weergegeven als dit veld is ingevuld.",
+      "additionalInfoHelp": "…Wordt alleen op de kostennota weergegeven als dit veld is ingevuld.",
       "additionalInfoMax": "Maximaal 200 tekens",
       "cancel": "Annuleren",
-      "previewInvoice": "Voorbeeld van de onkostennota",
+      "previewInvoice": "Voorbeeld van de kostennota",
       "edit": "Bewerken",
       "editDetails": "Gegevens bewerken",
       "sign": "Ondertekenen",
       "approveAndSign": "Goedkeuren & ondertekenen",
-      "confirmCheckedDetails": "Ik heb alle gegevens gecontroleerd. Zodra ik deze onkostennota goedkeur en onderteken, kunnen er geen wijzigingen meer worden aangebracht.",
+      "confirmCheckedDetails": "Ik heb alle gegevens gecontroleerd. Zodra ik deze kostennota goedkeur en onderteken, kunnen er geen wijzigingen meer worden aangebracht.",
       "close": "Sluiten",
       "downloadPdf": "PDF downloaden",
       "teacherNameMissing": "Docentennaam ontbreekt op je profiel",
@@ -3285,8 +3285,8 @@
       "fullNamePlaceholder": "Zoals op je identiteitsbewijs",
       "nameRequired": "Volledige wettelijke naam is verplicht",
       "nameMin": "Voer minstens 2 tekens in",
-      "signInvoice": "Onkostennota ondertekenen",
-      "signByTyping": "Onkostennota ondertekenen door wettelijke naam te typen"
+      "signInvoice": "Kostennota ondertekenen",
+      "signByTyping": "Kostennota ondertekenen door wettelijke naam te typen"
     },
     "list": {
       "allStatuses": "Alle statussen",
@@ -3297,72 +3297,72 @@
       "updated": "Bijgewerkt",
       "actions": "Acties",
       "view": "Bekijken",
-      "empty": "Geen pro-formaonkostennota’s gevonden.",
-      "all": "Alle onkostennota’s",
-      "number": "Onkostennota nr.",
-      "viewAndSign": "Onkostennota bekijken en ondertekenen",
+      "empty": "Geen pro-formakostennota’s gevonden.",
+      "all": "Alle kostennota’s",
+      "number": "Kostennota nr.",
+      "viewAndSign": "Kostennota bekijken en ondertekenen",
       "search": "Zoek op notanummer, docentnaam of e-mail",
-      "retry": "Onkostennota opnieuw proberen"
+      "retry": "Kostennota opnieuw proberen"
     },
     "signedByLabel": "Ondertekend door",
     "toasts": {
-      "signFailed": "Ondertekenen van de pro-formaonkostennota mislukt",
-      "signed": "Onkostennota digitaal ondertekend en goedgekeurd!",
+      "signFailed": "Ondertekenen van de pro-formakostennota mislukt",
+      "signed": "Kostennota digitaal ondertekend en goedgekeurd!",
       "draftSaved": "Concept opgeslagen",
       "pdfFailed": "PDF kon niet worden gegenereerd",
-      "statusUpdated": "Status van de onkostennota bijgewerkt!",
-      "recalcSuccess": "Berekening van de onkostennota opnieuw uitgevoerd!",
-      "recalcFailed": "Opnieuw berekenen van de onkostennota mislukt"
+      "statusUpdated": "Status van de kostennota bijgewerkt!",
+      "recalcSuccess": "Berekening van de kostennota opnieuw uitgevoerd!",
+      "recalcFailed": "Opnieuw berekenen van de kostennota mislukt"
     },
-    "backToMyInvoices": "Terug naar mijn onkostennota’s",
-    "myInvoicesShort": "Mijn onkostennota’s",
+    "backToMyInvoices": "Terug naar mijn kostennota’s",
+    "myInvoicesShort": "Mijn kostennota’s",
     "detail": {
-      "noFixedTravel": "Geen vaste moduleverplaatsing op deze onkostennota.",
-      "noRoadTravel": "Geen wegverplaatsingsregel op deze onkostennota.",
-      "noTickets": "Geen {{mode}}-tickets op deze onkostennota.",
-      "noRoadTravelHint": "Geen wegverplaatsingsregel op deze onkostennota. Gebruik trein of vliegtuig om tickets toe te voegen."
+      "noFixedTravel": "Geen vaste moduleverplaatsing op deze kostennota.",
+      "noRoadTravel": "Geen wegverplaatsingsregel op deze kostennota.",
+      "noTickets": "Geen {{mode}}-tickets op deze kostennota.",
+      "noRoadTravelHint": "Geen wegverplaatsingsregel op deze kostennota. Gebruik trein of vliegtuig om tickets toe te voegen."
     },
-    "loadingYour": "Uw pro-formaonkostennota wordt geladen..."
+    "loadingYour": "Uw pro-formakostennota wordt geladen..."
   },
   "integrations": {
     "exact": {
-      "switch_invoice": "Van onkostennota wisselen",
-      "searchPlaceholder": "Zoek op onkostennota, transactie-ID of e-mailadres",
-      "exactInvoiceNo": "Exact-nummer van de onkostennota",
-      "convertToInvoice": "Omzetten naar onkostennota",
-      "typeInvoice": "Onkostennota",
+      "switch_invoice": "Van kostennota wisselen",
+      "searchPlaceholder": "Zoek op kostennota, transactie-ID of e-mailadres",
+      "exactInvoiceNo": "Exact-nummer van de kostennota",
+      "convertToInvoice": "Omzetten naar kostennota",
+      "typeInvoice": "Kostennota",
       "table": {
-        "invoice": "Onkostennota"
+        "invoice": "Kostennota"
       },
       "reconciliation": {
-        "typeInvoice": "Onkostennota",
-        "exactInvoiceNo": "Exact-nummer van de onkostennota",
-        "convertToInvoice": "Omzetten naar onkostennota",
-        "switch_invoice": "Van onkostennota wisselen",
-        "searchPlaceholder": "Zoek op onkostennota, transactie-ID of e-mailadres"
+        "typeInvoice": "Kostennota",
+        "exactInvoiceNo": "Exact-nummer van de kostennota",
+        "convertToInvoice": "Omzetten naar kostennota",
+        "switch_invoice": "Van kostennota wisselen",
+        "searchPlaceholder": "Zoek op kostennota, transactie-ID of e-mailadres"
       },
       "sources": {
-        "invoice": "Onkostennota"
+        "invoice": "Kostennota"
       },
       "types": {
-        "invoice": "Onkostennota",
-        "switch_invoice": "Van onkostennota wisselen"
+        "invoice": "Kostennota",
+        "switch_invoice": "Van kostennota wisselen"
       }
     }
   },
   "archive": {
     "invoices": {
-      "singular": "Onkostennota",
-      "plural": "Onkostennota’s",
-      "empty": "Geen onkostennota’s gevonden",
-      "loading": "Onkostennota laden..."
+      "singular": "Kostennota",
+      "plural": "Kostennota’s",
+      "empty": "Geen kostennota’s gevonden",
+      "loading": "Kostennota laden..."
     }
   },
   "coachviewImport": {
     "subTabs": {
-      "invoices": "Onkostennota’s"
+      "invoices": "Kostennota’s"
     },
-    "invoicesAllYears": "CoachView-onkostennota’s hebben geen studiejaar-toewijzing — de volledige geschiedenis van onkostennota’s van de student wordt getoond."
+    "invoicesAllYears": "CoachView-kostennota’s hebben geen studiejaar-toewijzing — de volledige geschiedenis van kostennota’s van de student wordt getoond."
   },
   "thesis": {
     "addLink": "Link toevoegen",
