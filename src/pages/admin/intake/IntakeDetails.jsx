@@ -9,6 +9,7 @@ import { formatTZ } from "@/utils/dateUtils";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import StudentList from "@/components/admin/intake/student/StudentList";
+import { preferenceStorage } from "@/lib/preferenceStorage";
 
 const IntakeDetails = () => {
   const { t } = useTranslation();
@@ -18,7 +19,7 @@ const IntakeDetails = () => {
 
   const { data: intake, isLoading, error, refetch } = useGetIntakeById(id);
   const getInitialTab = () => {
-    const savedTab = localStorage.getItem(`intakeDetailsTab_${id}`);
+    const savedTab = preferenceStorage.getItem(`intakeDetailsTab_${id}`);
     return savedTab || "Batches";
   };
 
@@ -26,7 +27,7 @@ const IntakeDetails = () => {
 
   const handleTabChange = (tab) => {
     setActiveTab(tab);
-    localStorage.setItem(`intakeDetailsTab_${id}`, tab);
+    preferenceStorage.setItem(`intakeDetailsTab_${id}`, tab);
   };
   useEffect(() => {
     if (intake?.data) {

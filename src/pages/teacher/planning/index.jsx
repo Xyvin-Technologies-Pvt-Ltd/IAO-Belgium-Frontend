@@ -25,6 +25,7 @@ import ModuleScheduleFilterDrawer from "@/pages/teacher/schedule/ModuleScheduleF
 import ExamList from "@/pages/teacher/exam";
 import PracticalExamList from "@/pages/teacher/exam/PracticalExamList";
 import { useSearch } from "@tanstack/react-router";
+import { preferenceStorage } from "@/lib/preferenceStorage";
 
 const defaultFilters = { program: "all", batch: "all" };
 
@@ -362,7 +363,7 @@ const SessionsPlanningTable = () => {
 const Plannings = () => {
   const { t } = useTranslation();
   const searchParams = useSearch({ strict: false });
-  const initialTab = searchParams?.tab || localStorage.getItem("teacherPlanningActiveTab") || "sessions";
+  const initialTab = searchParams?.tab || preferenceStorage.getItem("teacherPlanningActiveTab") || "sessions";
   const [activeTab, setActiveTab] = useState(initialTab);
 
   useEffect(() => {
@@ -373,7 +374,7 @@ const Plannings = () => {
 
   const handleTabChange = (tabId) => {
     setActiveTab(tabId);
-    localStorage.setItem("teacherPlanningActiveTab", tabId);
+    preferenceStorage.setItem("teacherPlanningActiveTab", tabId);
   };
 
   const tabs = [
