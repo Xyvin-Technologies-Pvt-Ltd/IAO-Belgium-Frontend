@@ -154,10 +154,18 @@ export const getLocationChanges = async (filter) => {
   }
 };
 
-export const getModulesForLocationSwitch = async (studentId) => {
+export const getModulesForLocationSwitch = async (
+  studentId,
+  applicationId = null,
+) => {
   try {
     const response = await axiosInstance.get(
       `/user/student/${studentId}/modules-for-switch`,
+      {
+        params: {
+          ...(applicationId && { application_id: applicationId }),
+        },
+      },
     );
     return response.data;
   } catch (error) {
@@ -165,10 +173,19 @@ export const getModulesForLocationSwitch = async (studentId) => {
   }
 };
 
-export const getAdminStudentComponentSlots = async (studentId, systemId) => {
+export const getAdminStudentComponentSlots = async (
+  studentId,
+  systemId,
+  applicationId,
+) => {
   try {
     const response = await axiosInstance.get(
       `/user/student/${studentId}/component/system-id/${systemId}`,
+      {
+        params: {
+          ...(applicationId && { application_id: applicationId }),
+        },
+      },
     );
     return response.data;
   } catch (error) {
@@ -180,6 +197,7 @@ export const getAdminChangeLocationQuote = async (
   studentId,
   currentPlanningId,
   newPlanningId,
+  applicationId,
 ) => {
   try {
     const response = await axiosInstance.get(
@@ -188,6 +206,7 @@ export const getAdminChangeLocationQuote = async (
         params: {
           current_planning_id: currentPlanningId,
           new_planning_id: newPlanningId,
+          ...(applicationId && { application_id: applicationId }),
         },
       },
     );
@@ -201,6 +220,7 @@ export const adminSwapStudentLocation = async (
   studentId,
   currentPlanningId,
   newPlanningId,
+  applicationId,
 ) => {
   try {
     const response = await axiosInstance.patch(
@@ -208,6 +228,7 @@ export const adminSwapStudentLocation = async (
       {
         current_planning_id: currentPlanningId,
         new_planning_id: newPlanningId,
+        ...(applicationId && { application_id: applicationId }),
       },
     );
     return response.data;

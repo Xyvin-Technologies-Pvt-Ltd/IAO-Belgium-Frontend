@@ -32,7 +32,7 @@ const LABELS = {
     miscellaneous: "Miscellaneous",
   },
   nl: {
-    title: "Onkostennota",
+    title: "Kostennota",
     issuedBy: "Uitgegeven door",
     proformaNo: "Pro-forma nr.",
     date: "Datum",
