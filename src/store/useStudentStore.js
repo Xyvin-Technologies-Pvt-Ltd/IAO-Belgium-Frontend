@@ -188,11 +188,12 @@ export const useGetLocationChanges = (filter, options = {}) => {
 };
 
 export const useGetModulesForLocationSwitch = (studentId, options = {}) => {
+  const { applicationId = null, ...queryOptions } = options;
   return useQuery({
-    queryKey: ["modules-for-location-switch", studentId],
-    queryFn: () => getModulesForLocationSwitch(studentId),
+    queryKey: ["modules-for-location-switch", studentId, applicationId],
+    queryFn: () => getModulesForLocationSwitch(studentId, applicationId),
     enabled: !!studentId,
-    ...options,
+    ...queryOptions,
   });
 };
 
@@ -201,11 +202,18 @@ export const useGetAdminStudentComponentSlots = (
   systemId,
   options = {},
 ) => {
+  const { applicationId = null, ...queryOptions } = options;
   return useQuery({
-    queryKey: ["admin-student-component-slots", studentId, systemId],
-    queryFn: () => getAdminStudentComponentSlots(studentId, systemId),
+    queryKey: [
+      "admin-student-component-slots",
+      studentId,
+      systemId,
+      applicationId,
+    ],
+    queryFn: () =>
+      getAdminStudentComponentSlots(studentId, systemId, applicationId),
     enabled: !!studentId && !!systemId,
-    ...options,
+    ...queryOptions,
   });
 };
 
@@ -215,29 +223,46 @@ export const useGetAdminChangeLocationQuote = (
   newPlanningId,
   options = {},
 ) => {
+  const { applicationId = null, ...queryOptions } = options;
   return useQuery({
     queryKey: [
       "admin-change-location-quote",
       studentId,
       currentPlanningId,
       newPlanningId,
+      applicationId,
     ],
     queryFn: () =>
       getAdminChangeLocationQuote(
         studentId,
         currentPlanningId,
         newPlanningId,
+        applicationId,
       ),
-    enabled: !!studentId && !!currentPlanningId && !!newPlanningId,
-    ...options,
+    enabled:
+      !!studentId &&
+      !!currentPlanningId &&
+      !!newPlanningId &&
+      !!applicationId,
+    ...queryOptions,
   });
 };
 
 export const useAdminSwapStudentLocation = () => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ studentId, currentPlanningId, newPlanningId }) =>
-      adminSwapStudentLocation(studentId, currentPlanningId, newPlanningId),
+    mutationFn: ({
+      studentId,
+      currentPlanningId,
+      newPlanningId,
+      applicationId,
+    }) =>
+      adminSwapStudentLocation(
+        studentId,
+        currentPlanningId,
+        newPlanningId,
+        applicationId,
+      ),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["student-location-changes"] });
     },
