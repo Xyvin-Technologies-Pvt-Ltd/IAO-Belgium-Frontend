@@ -2506,7 +2506,10 @@
       "traineesLabel": "Stagiairs",
       "traineesPlaceholder": "Stagiairs selecteren",
       "searchTrainees": "Stagiairs zoeken...",
-      "addSession": "Nog een sessie toevoegen"
+      "addSession": "Nog een sessie toevoegen",
+      "conflictTitle": "Docent al ingepland",
+      "conflictApprove": "Goedkeuren",
+      "conflictCancel": "Annuleren"
     },
     "shareModal": {
       "title": "Planning delen met cohort",

@@ -47,6 +47,7 @@ export const useCreatePlanning = () => {
       toast.success(response?.message || "Planning created successfully!");
     },
     onError: (error) => {
+      if (error?.code === "STAFF_TIME_CONFLICT") return;
       toast.error(error?.message || "Failed to create planning");
     },
   });
@@ -62,6 +63,7 @@ export const useUpdatePlanning = () => {
       toast.success(response?.message || "Planning updated successfully!");
     },
     onError: (error) => {
+      if (error?.code === "STAFF_TIME_CONFLICT") return;
       toast.error(error?.message || "Failed to update planning");
     },
   });
