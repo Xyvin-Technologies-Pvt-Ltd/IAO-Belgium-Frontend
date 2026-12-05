@@ -1,25 +1,25 @@
-import { Navigate } from "@tanstack/react-router";
-import TeacherDashboard from "@/pages/teacher/TeacherDashboard";
-import Plannings from "@/pages/teacher/planning";
-import SessionAttendence from "@/pages/teacher/session/SessionAttendence";
-import ModuleScheduleList from "@/pages/teacher/schedule/ModuleScheduleList";
-import SessionScheduleList from "@/pages/teacher/schedule/SessionScheduleList";
-import ModuleView from "@/pages/teacher/schedule/ModuleView";
-import Evaluations from "@/pages/teacher/evaluvations";
-import ViewSubmission from "@/pages/teacher/evaluvations/ViewSubmission";
-import ExamList from "@/pages/teacher/exam";
-import OtherExamList from "@/pages/teacher/exam/OtherExamList";
-import OtherExamDetail from "@/pages/teacher/exam/OtherExamDetail";
-import PracticalExamList from "@/pages/teacher/exam/PracticalExamList";
-import PracticalExamDetail from "@/pages/teacher/exam/PracticalExamDetail";
-import ExamDetail from "@/pages/teacher/exam/ExamDetail";
-import TeacherNotifications from "@/pages/teacher/notification";
-import TeacherNotificationDetail from "@/pages/teacher/notification/NotificationDetail";
-import TeacherProformaListPage from "@/pages/teacher/invoices/TeacherProformaListPage";
-import TeacherProformaDetailPage from "@/pages/teacher/invoices/TeacherProformaDetailPage";
-import TeacherThesis from "@/pages/teacher/thesis";
-import TeacherStudentDetail from "@/pages/teacher/thesis/TeacherStudentDetail";
-import TeacherIdCardPage from "@/pages/teacher/id-card";
+import { Navigate, lazyRouteComponent } from "@tanstack/react-router";
+const TeacherDashboard = lazyRouteComponent(() => import("@/pages/teacher/TeacherDashboard"));
+const Plannings = lazyRouteComponent(() => import("@/pages/teacher/planning"));
+const SessionAttendence = lazyRouteComponent(() => import("@/pages/teacher/session/SessionAttendence"));
+const ModuleScheduleList = lazyRouteComponent(() => import("@/pages/teacher/schedule/ModuleScheduleList"));
+const SessionScheduleList = lazyRouteComponent(() => import("@/pages/teacher/schedule/SessionScheduleList"));
+const ModuleView = lazyRouteComponent(() => import("@/pages/teacher/schedule/ModuleView"));
+const Evaluations = lazyRouteComponent(() => import("@/pages/teacher/evaluvations"));
+const ViewSubmission = lazyRouteComponent(() => import("@/pages/teacher/evaluvations/ViewSubmission"));
+const ExamList = lazyRouteComponent(() => import("@/pages/teacher/exam"));
+const OtherExamList = lazyRouteComponent(() => import("@/pages/teacher/exam/OtherExamList"));
+const OtherExamDetail = lazyRouteComponent(() => import("@/pages/teacher/exam/OtherExamDetail"));
+const PracticalExamList = lazyRouteComponent(() => import("@/pages/teacher/exam/PracticalExamList"));
+const PracticalExamDetail = lazyRouteComponent(() => import("@/pages/teacher/exam/PracticalExamDetail"));
+const ExamDetail = lazyRouteComponent(() => import("@/pages/teacher/exam/ExamDetail"));
+const TeacherNotifications = lazyRouteComponent(() => import("@/pages/teacher/notification"));
+const TeacherNotificationDetail = lazyRouteComponent(() => import("@/pages/teacher/notification/NotificationDetail"));
+const TeacherProformaListPage = lazyRouteComponent(() => import("@/pages/teacher/invoices/TeacherProformaListPage"));
+const TeacherProformaDetailPage = lazyRouteComponent(() => import("@/pages/teacher/invoices/TeacherProformaDetailPage"));
+const TeacherThesis = lazyRouteComponent(() => import("@/pages/teacher/thesis"));
+const TeacherStudentDetail = lazyRouteComponent(() => import("@/pages/teacher/thesis/TeacherStudentDetail"));
+const TeacherIdCardPage = lazyRouteComponent(() => import("@/pages/teacher/id-card"));
 
 export const teacherRoutes = [
   {
