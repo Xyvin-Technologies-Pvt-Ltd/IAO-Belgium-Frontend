@@ -2489,7 +2489,10 @@
       "traineesLabel": "Praktikanten",
       "traineesPlaceholder": "Praktikanten auswählen",
       "searchTrainees": "Praktikanten suchen...",
-      "addSession": "Weitere Sitzung hinzufügen"
+      "addSession": "Weitere Sitzung hinzufügen",
+      "conflictTitle": "Lehrkraft bereits zugewiesen",
+      "conflictApprove": "Genehmigen",
+      "conflictCancel": "Abbrechen"
     },
     "shareModal": {
       "title": "Planung mit Kohorte teilen",
