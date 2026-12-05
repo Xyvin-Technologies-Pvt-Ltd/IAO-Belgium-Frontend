@@ -744,7 +744,8 @@
           "pdf": "PDF",
           "other": "Other",
           "check_exact": "Check Exact",
-          "no_gl": "No GL"
+          "no_gl": "No GL",
+          "multi_application": "Multiple applications"
         },
         "failedCategoryHint": {
           "customer": "Exact couldn't find or create the customer — usually the company's country. Fix it in Settings → Company countries, then retry.",
@@ -753,7 +754,8 @@
           "pdf": "The IAO invoice PDF could not be made or attached.",
           "other": "Anything else (network, Exact unavailable…). Retrying usually helps.",
           "check_exact": "IAO sent this entry but got no clear answer from Exact, so it may already be booked. Look it up in Exact by the Your ref. on the row; if it isn't there, click Retry (IAO searches again first and never books it twice).",
-          "no_gl": "No GL account is mapped for this record (no programme, a missing Accounting Mapping, or a skill day without a Standalone Module mapping). It is never sent to a default account — add the mapping, then Retry."
+          "no_gl": "No GL account is mapped for this record (no programme, a missing Accounting Mapping, or a skill day without a Standalone Module mapping). It is never sent to a default account — add the mapping, then Retry.",
+          "multi_application": "This student has more than one enrolment. Exact sync is held for multi-application students until Soft mode is enabled. Already-synced entries are left as they are."
         },
         "retryAllShown": "Retry all shown ({{count}})",
         "confirmRetryAll": "Retry {{count}} failed record(s)? Each is checked again and sent to Exact; records with problems fail again and stay here.",
@@ -824,7 +826,9 @@
         "addAllFailed": "Failed to add these records to To send",
         "credits": "Credits {{record}}",
         "replaces": "New location — {{creditNote}} already credits the original",
-        "noGl": "No GL"
+        "noGl": "No GL",
+        "multiApplication": "Multiple applications",
+        "multiApplicationHint": "Student has more than one enrolment — Exact sync is held."
       },
       "history": {
         "documents": "Documents",
@@ -1155,7 +1159,8 @@
           "refund_not_booked": "Refund not booked",
           "not_in_payout": "Paid, in no payout",
           "customer_gone": "Exact customer gone",
-          "no_gl": "No GL account"
+          "no_gl": "No GL account",
+          "multi_application": "Multiple applications"
         },
         "hint": {
           "missing": "Should be in Exact but nothing was found. Send it from To send → Missing (check the period with the accountant for old months).",
@@ -1170,7 +1175,8 @@
           "refund_not_booked": "Mollie refund or chargeback that isn't booked in Exact (no credit note, or the city-switch credit note / new invoice not sent yet).",
           "not_in_payout": "Paid in IAO with a Mollie ID more than 10 days ago, but in no Mollie payout yet.",
           "customer_gone": "The company's saved Exact customer no longer exists (merged or deleted in Exact). The next send follows the merge or looks the company up again; nothing to do unless it keeps failing.",
-          "no_gl": "Should be in Exact but has no GL account mapped, so sending is blocked. Add the Accounting Mapping, then send."
+          "no_gl": "Should be in Exact but has no GL account mapped, so sending is blocked. Add the Accounting Mapping, then send.",
+          "multi_application": "Should be in Exact but the student has more than one enrolment. Exact sync is held (hard hold). Already-synced entries are not changed."
         },
         "plan": {
           "title": "Accounting clean-up plan",
@@ -3589,7 +3595,10 @@
       "traineesLabel": "Trainees",
       "traineesPlaceholder": "Select trainees",
       "searchTrainees": "Search trainees...",
-      "addSession": "Add Another Session"
+      "addSession": "Add Another Session",
+      "conflictTitle": "Teacher already assigned",
+      "conflictApprove": "Approve",
+      "conflictCancel": "Cancel"
     },
     "shareModal": {
       "title": "Share Planning with Cohort",
