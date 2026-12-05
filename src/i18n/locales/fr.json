@@ -2470,7 +2470,10 @@
       "traineesLabel": "Stagiaires",
       "traineesPlaceholder": "Sélectionner des stagiaires",
       "searchTrainees": "Rechercher des stagiaires...",
-      "addSession": "Ajouter une autre séance"
+      "addSession": "Ajouter une autre séance",
+      "conflictTitle": "Enseignant déjà assigné",
+      "conflictApprove": "Approuver",
+      "conflictCancel": "Annuler"
     },
     "shareModal": {
       "title": "Partager le planning avec une cohorte",

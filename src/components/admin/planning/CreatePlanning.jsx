@@ -6,6 +6,14 @@ import FormActions from "@/components/ui/forms/FormActions";
 import SearchableSelect from "@/components/ui/forms/SearchableSelect";
 import SearchableMultiSelect from "@/components/ui/forms/SearchableMultiSelect";
 import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -36,6 +44,7 @@ const CreatePlanning = ({ open, onClose, planningData, activeCity }) => {
   const [teacherSearchTerm, setTeacherSearchTerm] = useState("");
   const [assistantSearchTerm, setAssistantSearchTerm] = useState("");
   const [traineeSearchTerm, setTraineeSearchTerm] = useState("");
+  const [conflictPrompt, setConflictPrompt] = useState(null);
 
   const {
     register,
@@ -397,7 +406,34 @@ const CreatePlanning = ({ open, onClose, planningData, activeCity }) => {
     setTeacherSearchTerm("");
     setAssistantSearchTerm("");
     setTraineeSearchTerm("");
+    setConflictPrompt(null);
     onClose();
+  };
+
+  const submitPlanning = (payload, forceConflict = false) => {
+    const body = forceConflict ? { ...payload, force_conflict: true } : payload;
+    const mutation = isEdit ? updatePlanning : createPlanning;
+    const mutationData = isEdit
+      ? { id: planningData._id, data: body }
+      : body;
+
+    mutation.mutate(mutationData, {
+      onSuccess: () => {
+        setConflictPrompt(null);
+        handleClose();
+      },
+      onError: (err) => {
+        if (err?.code === "STAFF_TIME_CONFLICT") {
+          setConflictPrompt({
+            message: err?.message,
+            payload,
+          });
+          return;
+        }
+        setConflictPrompt(null);
+        console.error("[Planning onSubmit] ERROR:", err);
+      },
+    });
   };
 
   useEffect(() => {
@@ -577,19 +613,7 @@ const CreatePlanning = ({ open, onClose, planningData, activeCity }) => {
     };
 
 
-    const mutation = isEdit ? updatePlanning : createPlanning;
-    const mutationData = isEdit
-      ? { id: planningData._id, data: payload }
-      : payload;
-
-    mutation.mutate(mutationData, {
-      onSuccess: () => {
-        handleClose();
-      },
-      onError: (err) => {
-        console.error("[Planning onSubmit] ERROR:", err);
-      },
-    });
+    submitPlanning(payload);
   };
 
   const getDefaultSessionDate = (index) => {
@@ -1363,6 +1387,39 @@ const CreatePlanning = ({ open, onClose, planningData, activeCity }) => {
           </form>
         </div>
       </div>
+
+      <Dialog
+        open={!!conflictPrompt}
+        onOpenChange={(nextOpen) => {
+          if (!nextOpen) setConflictPrompt(null);
+        }}
+      >
+        <DialogContent className="z-[80]" overlayClassName="z-[80]">
+          <DialogHeader>
+            <DialogTitle>
+              {t("planningManagement.modal.conflictTitle")}
+            </DialogTitle>
+            <DialogDescription>{conflictPrompt?.message}</DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setConflictPrompt(null)}
+              disabled={isSubmitting}
+            >
+              {t("planningManagement.modal.conflictCancel")}
+            </Button>
+            <Button
+              type="button"
+              onClick={() => submitPlanning(conflictPrompt.payload, true)}
+              disabled={isSubmitting}
+            >
+              {t("planningManagement.modal.conflictApprove")}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
