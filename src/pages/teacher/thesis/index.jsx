@@ -44,6 +44,7 @@ import {
   getTeacherThesisContactCard,
   saveTeacherThesisContactCard,
 } from "@/api/thesisApi";
+import { preferenceStorage } from "@/lib/preferenceStorage";
 
 const formatRoleLabel = (role, t) => {
   if (role === "supervisor")
@@ -904,7 +905,7 @@ const TeacherThesis = () => {
   const storageKey = `teacherThesisActiveTab:${type}`;
 
   const [activeTab, setActiveTab] = useState(() => {
-    const saved = localStorage.getItem(storageKey);
+    const saved = preferenceStorage.getItem(storageKey);
     if (isMaster) return "students";
     return saved || "requests";
   });
@@ -914,7 +915,7 @@ const TeacherThesis = () => {
       setActiveTab("students");
       return;
     }
-    localStorage.setItem(storageKey, activeTab);
+    preferenceStorage.setItem(storageKey, activeTab);
   }, [activeTab, isMaster, storageKey]);
 
   const tabs = isMaster

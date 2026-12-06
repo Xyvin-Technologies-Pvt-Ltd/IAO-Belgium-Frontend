@@ -1,13 +1,14 @@
 import { useState, useEffect } from "react";
 import TeacherSubmissionsTable from "./TeacherSubmissionsTable";
+import { preferenceStorage } from "@/lib/preferenceStorage";
 
 const Evaluations = () => {
   const [activeTab, setActiveTab] = useState(() => {
-    return localStorage.getItem("evaluationsActiveTab") || "onboarding";
+    return preferenceStorage.getItem("evaluationsActiveTab") || "onboarding";
   });
 
   useEffect(() => {
-    localStorage.setItem("evaluationsActiveTab", activeTab);
+    preferenceStorage.setItem("evaluationsActiveTab", activeTab);
   }, [activeTab]);
 
   const tabs = [

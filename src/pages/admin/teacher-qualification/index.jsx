@@ -6,15 +6,16 @@ import ContractTypes from "../contract-type";
 import Departments from "../department";
 import Regions from "../region";
 import TeachingRegions from "../teaching-region";
+import { preferenceStorage } from "@/lib/preferenceStorage";
 
 const TeacherQualification = () => {
   const { t } = useTranslation();
   const [activeTab, setActiveTab] = useState(() => {
-    return localStorage.getItem("teacherActiveTab") || "titles";
+    return preferenceStorage.getItem("teacherActiveTab") || "titles";
   });
 
   useEffect(() => {
-    localStorage.setItem("teacherActiveTab", activeTab);
+    preferenceStorage.setItem("teacherActiveTab", activeTab);
   }, [activeTab]);
 
   const tabs = [

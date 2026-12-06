@@ -8,6 +8,7 @@ import ViewPlanning from "@/components/admin/planning/ViewPlanning";
 import { useGetPlanning } from "@/store/usePlanningStore";
 import { useGetAllCities } from "@/store/useDropdownStore";
 import { getMoment } from "@/utils/dateUtils";
+import { preferenceStorage } from "@/lib/preferenceStorage";
 
 const Planning = () => {
   const { t } = useTranslation();
@@ -16,7 +17,7 @@ const Planning = () => {
   const [isViewModalOpen, setIsViewModalOpen] = useState(false);
   const [viewPlanning, setViewPlanning] = useState(null);
   const [activeCity, setActiveCity] = useState(() => {
-    return localStorage.getItem("planningActiveCity") || "all";
+    return preferenceStorage.getItem("planningActiveCity") || "all";
   });
   const [currentMonth, setCurrentMonth] = useState(getMoment().month() + 1);
   const [currentYear, setCurrentYear] = useState(getMoment().year());
@@ -28,7 +29,7 @@ const Planning = () => {
   const cities = citiesData?.data || [];
 
   useEffect(() => {
-    localStorage.setItem("planningActiveCity", activeCity);
+    preferenceStorage.setItem("planningActiveCity", activeCity);
   }, [activeCity]);
 
   const calendarApiParams = {

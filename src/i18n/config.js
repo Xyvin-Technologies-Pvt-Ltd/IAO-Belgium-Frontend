@@ -4,9 +4,10 @@ import en from './locales/en.json';
 import fr from './locales/fr.json';
 import nl from './locales/nl.json';
 import de from './locales/de.json';
+import { preferenceStorage } from "@/lib/preferenceStorage";
 
 // Get saved language from localStorage or default to 'en'
-const savedLanguage = localStorage.getItem('language') || 'en';
+const savedLanguage = preferenceStorage.getItem('language') || 'en';
 
 i18n
   .use(initReactI18next)
@@ -26,7 +27,7 @@ i18n
 
 // Save language to localStorage whenever it changes
 i18n.on('languageChanged', (lng) => {
-  localStorage.setItem('language', lng);
+  preferenceStorage.setItem('language', lng);
 });
 
 export default i18n;

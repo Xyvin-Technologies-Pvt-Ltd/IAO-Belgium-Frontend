@@ -23,6 +23,7 @@ import { getMoment } from "@/utils/dateUtils";
 import { useTranslation } from "react-i18next";
 import ExamList from "@/pages/teacher/exam";
 import PracticalExamList from "@/pages/teacher/exam/PracticalExamList";
+import { preferenceStorage } from "@/lib/preferenceStorage";
 
 const SessionsScheduleView = () => {
   const navigate = useNavigate();
@@ -253,7 +254,7 @@ const SessionsScheduleView = () => {
 const ModuleScheduleList = () => {
   const { t } = useTranslation();
   const searchParams = useSearch({ strict: false });
-  const initialTab = searchParams?.tab || localStorage.getItem("teacherScheduleActiveTab") || "sessions";
+  const initialTab = searchParams?.tab || preferenceStorage.getItem("teacherScheduleActiveTab") || "sessions";
   const [activeTab, setActiveTab] = useState(initialTab);
 
   useEffect(() => {
@@ -264,7 +265,7 @@ const ModuleScheduleList = () => {
 
   const handleTabChange = (tabId) => {
     setActiveTab(tabId);
-    localStorage.setItem("teacherScheduleActiveTab", tabId);
+    preferenceStorage.setItem("teacherScheduleActiveTab", tabId);
   };
 
   const tabs = [

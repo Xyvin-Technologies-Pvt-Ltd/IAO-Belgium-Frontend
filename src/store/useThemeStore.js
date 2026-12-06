@@ -1,5 +1,6 @@
 import { create } from "zustand";
-import { persist } from "zustand/middleware";
+import { persist, createJSONStorage } from "zustand/middleware";
+import { preferenceStorage } from "@/lib/preferenceStorage";
 
 export const useThemeStore = create(
   persist(
@@ -41,6 +42,7 @@ export const useThemeStore = create(
     }),
     {
       name: "theme-storage",
+      storage: createJSONStorage(() => preferenceStorage),
       partialize: (state) => ({
         theme: state.theme,
       }),
