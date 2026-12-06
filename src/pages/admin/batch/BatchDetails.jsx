@@ -14,6 +14,7 @@ import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { useCanModify } from "@/hooks/useCanModify";
 import MigrateFromCoachViewDialog from "@/components/admin/batch/MigrateFromCoachViewDialog";
+import { preferenceStorage } from "@/lib/preferenceStorage";
 
 const BatchDetails = () => {
   const { t } = useTranslation();
@@ -25,7 +26,7 @@ const BatchDetails = () => {
   const canModify = useCanModify("operations");
   const [isMigrateDialogOpen, setIsMigrateDialogOpen] = useState(false);
   const getInitialTab = () => {
-    const savedTab = localStorage.getItem(`batchDetailsTab_${id}`);
+    const savedTab = preferenceStorage.getItem(`batchDetailsTab_${id}`);
     return savedTab || t("batchManagement.details.tabs.overview");
   };
 
@@ -33,7 +34,7 @@ const BatchDetails = () => {
 
   const handleTabChange = (tab) => {
     setActiveTab(tab);
-    localStorage.setItem(`batchDetailsTab_${id}`, tab);
+    preferenceStorage.setItem(`batchDetailsTab_${id}`, tab);
   };
   useEffect(() => {
     if (batch?.data) {

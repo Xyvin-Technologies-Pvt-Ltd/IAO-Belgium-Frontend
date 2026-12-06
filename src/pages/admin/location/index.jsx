@@ -2,15 +2,16 @@ import { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import Countries from "./Countries";
 import Cities from "./Cities";
+import { preferenceStorage } from "@/lib/preferenceStorage";
 
 const Locations = () => {
   const { t } = useTranslation();
   const [activeTab, setActiveTab] = useState(() => {
-    return localStorage.getItem("locationsActiveTab") || "countries";
+    return preferenceStorage.getItem("locationsActiveTab") || "countries";
   });
 
   useEffect(() => {
-    localStorage.setItem("locationsActiveTab", activeTab);
+    preferenceStorage.setItem("locationsActiveTab", activeTab);
   }, [activeTab]);
 
   const tabs = [

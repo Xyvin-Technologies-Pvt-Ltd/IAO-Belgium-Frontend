@@ -18,6 +18,7 @@ import ProgramAccountingCodes from "@/components/admin/programs/ProgramAccountin
 import { PROGRAM_TYPE_I18N_KEYS } from "@/constants/programTypes";
 import { useTranslation } from "react-i18next";
 import { useCanModify } from "@/hooks/useCanModify";
+import { preferenceStorage } from "@/lib/preferenceStorage";
 const ProgramDetail = () => {
   const { t } = useTranslation();
   const canModify = useCanModify("operations");
@@ -28,7 +29,7 @@ const ProgramDetail = () => {
   const { updateBreadcrumbs } = useBreadcrumb();
   const [activeTab, setActiveTab] = useState(() => {
     const storageKey = `programActiveTab_${id}`;
-    return localStorage.getItem(storageKey) || "";
+    return preferenceStorage.getItem(storageKey) || "";
   });
   const [pendingTab, setPendingTab] = useState(null);
 
@@ -48,7 +49,7 @@ const ProgramDetail = () => {
     const storageKey = `programActiveTab_${id}`;
     if (program?.data?.types?.includes(componentType)) {
       setActiveTab(componentType);
-      localStorage.setItem(storageKey, componentType);
+      preferenceStorage.setItem(storageKey, componentType);
     } else {
       setPendingTab(componentType);
     }
@@ -77,7 +78,7 @@ const ProgramDetail = () => {
       const defaultTab = tabs[0].id;
       setActiveTab(defaultTab);
       const storageKey = `programActiveTab_${id}`;
-      localStorage.setItem(storageKey, defaultTab);
+      preferenceStorage.setItem(storageKey, defaultTab);
     }
   }, [tabs.length, activeTab, id]);
 
@@ -87,14 +88,14 @@ const ProgramDetail = () => {
 
     setActiveTab(pendingTab);
     const storageKey = `programActiveTab_${id}`;
-    localStorage.setItem(storageKey, pendingTab);
+    preferenceStorage.setItem(storageKey, pendingTab);
     setPendingTab(null);
   }, [pendingTab, program?.data?.types, id]);
 
   useEffect(() => {
     if (activeTab) {
       const storageKey = `programActiveTab_${id}`;
-      localStorage.setItem(storageKey, activeTab);
+      preferenceStorage.setItem(storageKey, activeTab);
     }
   }, [activeTab, id]);
 
