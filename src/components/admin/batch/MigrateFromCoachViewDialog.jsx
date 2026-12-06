@@ -291,6 +291,16 @@ const MigrateFromCoachViewDialog = ({ open, onClose, batch }) => {
                 )}
               </div>
 
+              {preview.summary.already_migrated > 0 && (
+                <div className="flex items-start gap-2 p-2 bg-muted/50 rounded-md text-muted-foreground text-xs">
+                  <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
+                  {t(
+                    "coachviewImport.alreadyMigratedHint",
+                    "Already migrated people are skipped here. To add a second enrolment for them in this group, use Add students.",
+                  )}
+                </div>
+              )}
+
               <div className="border rounded-md max-h-80 overflow-auto">
                 <Table>
                   <TableHeader>

@@ -189,6 +189,16 @@ const MissingList = ({ isConnected, canModify, filters = {}, filtersActive = fal
                     ) : (
                       <span className="text-xs text-muted-foreground">{k("notQueued")}</span>
                     )}
+                    {row.multi_application_hold ? (
+                      <div className="mt-1 max-w-[260px]">
+                        <span className="inline-flex rounded-full px-2 py-0.5 text-xs font-medium bg-amber-100 text-amber-800 dark:bg-amber-950/40 dark:text-amber-300">
+                          {k("multiApplication")}
+                        </span>
+                        <div className="text-xs text-amber-800 dark:text-amber-300 mt-0.5 whitespace-normal">
+                          {row.multi_application_problem || k("multiApplicationHint")}
+                        </div>
+                      </div>
+                    ) : null}
                     {row.gl_problem ? (
                       <div className="mt-1 max-w-[260px]">
                         <span className="inline-flex rounded-full px-2 py-0.5 text-xs font-medium bg-red-100 text-red-800 dark:bg-red-950/40 dark:text-red-300">

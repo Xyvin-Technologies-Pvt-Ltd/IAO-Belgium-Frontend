@@ -32,6 +32,7 @@ const AdminChangeLocationDialog = ({ open, onOpenChange, onSuccess }) => {
   const { t } = useTranslation();
   const [userSearchTerm, setUserSearchTerm] = useState("");
   const [studentId, setStudentId] = useState("");
+  const [selectedApplicationId, setSelectedApplicationId] = useState("");
   const [selectedModuleKey, setSelectedModuleKey] = useState("");
   const [newPlanningId, setNewPlanningId] = useState("");
 
@@ -48,10 +49,28 @@ const AdminChangeLocationDialog = ({ open, onOpenChange, onSuccess }) => {
     name: user.name,
   }));
 
-  const { data: modulesResponse, isLoading: modulesLoading } =
-    useGetModulesForLocationSwitch(studentId, { enabled: open && !!studentId });
+  // Step 1: programs only (fast — no module planning lookups)
+  const { data: programsResponse, isLoading: programsLoading } =
+    useGetModulesForLocationSwitch(studentId, {
+      enabled: open && !!studentId,
+    });
 
-  const modules = modulesResponse?.data?.modules || [];
+  const applications = useMemo(
+    () => programsResponse?.data?.applications || [],
+    [programsResponse?.data?.applications],
+  );
+
+  // Step 2: modules for the selected program only
+  const { data: modulesResponse, isLoading: modulesLoading } =
+    useGetModulesForLocationSwitch(studentId, {
+      applicationId: selectedApplicationId,
+      enabled: open && !!studentId && !!selectedApplicationId,
+    });
+
+  const modules = useMemo(
+    () => modulesResponse?.data?.modules || [],
+    [modulesResponse?.data?.modules],
+  );
 
   const selectedModule = useMemo(
     () => modules.find((m) => m.system_id === selectedModuleKey),
@@ -60,7 +79,12 @@ const AdminChangeLocationDialog = ({ open, onOpenChange, onSuccess }) => {
 
   const { data: slotsResponse, isLoading: slotsLoading } =
     useGetAdminStudentComponentSlots(studentId, selectedModuleKey, {
-      enabled: open && !!studentId && !!selectedModuleKey,
+      applicationId: selectedApplicationId,
+      enabled:
+        open &&
+        !!studentId &&
+        !!selectedModuleKey &&
+        !!selectedApplicationId,
     });
 
   const slots = slotsResponse?.data || [];
@@ -88,11 +112,13 @@ const AdminChangeLocationDialog = ({ open, onOpenChange, onSuccess }) => {
       currentPlanningId,
       newPlanningId,
       {
+        applicationId: selectedApplicationId,
         enabled:
           open &&
           !!studentId &&
           !!currentPlanningId &&
-          !!newPlanningId,
+          !!newPlanningId &&
+          !!selectedApplicationId,
       },
     );
 
@@ -105,15 +131,32 @@ const AdminChangeLocationDialog = ({ open, onOpenChange, onSuccess }) => {
     if (!open) {
       setUserSearchTerm("");
       setStudentId("");
+      setSelectedApplicationId("");
       setSelectedModuleKey("");
       setNewPlanningId("");
     }
   }, [open]);
 
   useEffect(() => {
+    setSelectedApplicationId("");
     setSelectedModuleKey("");
     setNewPlanningId("");
   }, [studentId]);
+
+  useEffect(() => {
+    if (!studentId || programsLoading) return;
+    if (applications.length === 1) {
+      const onlyAppId = String(applications[0].application_id);
+      setSelectedApplicationId((prev) =>
+        prev === onlyAppId ? prev : onlyAppId,
+      );
+    }
+  }, [studentId, programsLoading, applications]);
+
+  useEffect(() => {
+    setSelectedModuleKey("");
+    setNewPlanningId("");
+  }, [selectedApplicationId]);
 
   useEffect(() => {
     setNewPlanningId("");
@@ -124,13 +167,21 @@ const AdminChangeLocationDialog = ({ open, onOpenChange, onSuccess }) => {
   };
 
   const handleSwitch = async () => {
-    if (!studentId || !currentPlanningId || !newPlanningId) return;
+    if (
+      !studentId ||
+      !currentPlanningId ||
+      !newPlanningId ||
+      !selectedApplicationId
+    ) {
+      return;
+    }
 
     try {
       await swapMutation.mutateAsync({
         studentId,
         currentPlanningId,
         newPlanningId,
+        applicationId: selectedApplicationId,
       });
       toast.success(
         t(
@@ -146,6 +197,14 @@ const AdminChangeLocationDialog = ({ open, onOpenChange, onSuccess }) => {
           t("studentManagement.locationSwitchFailed", "Failed to switch location"),
       );
     }
+  };
+
+  const formatProgramLabel = (app) => {
+    const program =
+      app.program_name ||
+      app.program_type ||
+      t("studentManagement.program", "Program");
+    return app.batch_name ? `${program} — ${app.batch_name}` : program;
   };
 
   const formatSlotLabel = (slot) => {
@@ -211,7 +270,7 @@ const AdminChangeLocationDialog = ({ open, onOpenChange, onSuccess }) => {
           <DialogDescription className="break-words">
             {t(
               "studentManagement.changeLocationDescription",
-              "Select a student and a target module slot. Only modules that have not started yet can change location.",
+              "Select a student, program, and target module slot. Only modules that have not started yet can change location.",
             )}
           </DialogDescription>
         </DialogHeader>
@@ -230,6 +289,54 @@ const AdminChangeLocationDialog = ({ open, onOpenChange, onSuccess }) => {
           />
 
           {studentId && (
+            <div className="min-w-0 space-y-2">
+              <Label>
+                {t("studentManagement.program", "Program")}
+              </Label>
+              <Select
+                value={selectedApplicationId}
+                onValueChange={setSelectedApplicationId}
+                disabled={programsLoading || applications.length === 0}
+              >
+                <SelectTrigger>
+                  <SelectValue
+                    placeholder={
+                      programsLoading
+                        ? t("common.loading", "Loading...")
+                        : t(
+                            "studentManagement.selectProgram",
+                            "Select program...",
+                          )
+                    }
+                  />
+                </SelectTrigger>
+                <SelectContent
+                  className="w-[var(--radix-select-trigger-width)] max-w-[var(--radix-select-trigger-width)]"
+                  position="popper"
+                >
+                  {applications.map((app) => (
+                    <SelectItem
+                      key={String(app.application_id)}
+                      value={String(app.application_id)}
+                      className="whitespace-normal break-words py-2"
+                    >
+                      {formatProgramLabel(app)}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              {!programsLoading && applications.length === 0 ? (
+                <p className="text-sm text-amber-700 dark:text-amber-400 break-words">
+                  {t(
+                    "studentManagement.changeLocationNoPrograms",
+                    "No eligible programs found for this student.",
+                  )}
+                </p>
+              ) : null}
+            </div>
+          )}
+
+          {selectedApplicationId && (
             <div className="min-w-0 space-y-2">
               <Label>
                 {t("studentManagement.module", "Module")}
@@ -254,7 +361,7 @@ const AdminChangeLocationDialog = ({ open, onOpenChange, onSuccess }) => {
                 >
                   {modules.map((mod) => (
                     <SelectItem
-                      key={mod.system_id}
+                      key={`${mod.application_id}:${mod.system_id}`}
                       value={mod.system_id}
                       className="whitespace-normal break-words py-2"
                     >
@@ -447,7 +554,8 @@ const AdminChangeLocationDialog = ({ open, onOpenChange, onSuccess }) => {
               !canSwitch ||
               swapMutation.isPending ||
               quoteLoading ||
-              !newPlanningId
+              !newPlanningId ||
+              !selectedApplicationId
             }
           >
             {swapMutation.isPending
