@@ -145,6 +145,13 @@ export const getAdminSidebarData = (t, userPermissions = []) => {
                 url: "/admin/student-id",
               },
               {
+                title: t(
+                  "sidebar.admin.proofOfEnrolment",
+                  "Proof of Enrolment",
+                ),
+                url: "/admin/proof-of-enrollment",
+              },
+              {
                 title: t("sidebar.admin.locationChanges", "Location Changes"),
                 url: "/admin/location-changes",
               },

@@ -41,6 +41,7 @@ import StudentAttachments from "./StudentAttachments";
 import StudentThesisTab from "@/components/admin/student/StudentThesisTab";
 import StudentEnrollmentsPanel from "@/components/admin/student/StudentEnrollmentsPanel";
 import IdCardDocumentTab from "@/components/id-card/IdCardDocumentTab";
+import ProofOfEnrollmentDocumentTab from "@/components/proof-of-enrollment/ProofOfEnrollmentDocumentTab";
 import ModuleReattemptDialog from "@/components/admin/batch/ModuleReattemptDialog";
 import { Button } from "@/components/ui/button";
 
@@ -1230,11 +1231,16 @@ const StudentDetails = () => {
       )}
 
       {activeTab === "documents" && (
-        <IdCardDocumentTab
-          type="student"
-          id={studentData.application_id || id}
-          userName={`${studentData.first_name || ""} ${studentData.last_name || ""}`.trim()}
-        />
+        <div className="space-y-6">
+          <IdCardDocumentTab
+            type="student"
+            id={studentData.application_id || id}
+            userName={`${studentData.first_name || ""} ${studentData.last_name || ""}`.trim()}
+          />
+          <ProofOfEnrollmentDocumentTab
+            applicationId={studentData.application_id || id}
+          />
+        </div>
       )}
 
       {activeTab === "attachments" && (
