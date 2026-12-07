@@ -39,6 +39,7 @@ const StudentView = lazyRouteComponent(() => import("@/pages/admin/student/Stude
 const LocationChanges = lazyRouteComponent(() => import("@/pages/admin/student/LocationChanges"));
 const StudentIdAdminPage = lazyRouteComponent(() => import("@/pages/admin/student-id"));
 const TeacherIdAdminPage = lazyRouteComponent(() => import("@/pages/admin/teacher-id"));
+const ProofOfEnrollmentAdminPage = lazyRouteComponent(() => import("@/pages/admin/proof-of-enrollment"));
 const AllReports = lazyRouteComponent(() => import("@/pages/admin/finance-management/AllReports"));
 const CityReports = lazyRouteComponent(() => import("@/pages/admin/finance-management/CityReports"));
 const ProgramReports = lazyRouteComponent(() => import("@/pages/admin/finance-management/ProgramReports"));
@@ -264,6 +265,13 @@ export const adminRoutes = [
   {
     path: "/admin/student-id",
     component: withPermissionProtection(StudentIdAdminPage, "/admin/student-id"),
+  },
+  {
+    path: "/admin/proof-of-enrollment",
+    component: withPermissionProtection(
+      ProofOfEnrollmentAdminPage,
+      "/admin/proof-of-enrollment",
+    ),
   },
   {
     path: "/admin/teacher-id",
