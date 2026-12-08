@@ -41,6 +41,7 @@ const StudentIdAdminPage = lazyRouteComponent(() => import("@/pages/admin/studen
 const TeacherIdAdminPage = lazyRouteComponent(() => import("@/pages/admin/teacher-id"));
 const ProofOfEnrollmentAdminPage = lazyRouteComponent(() => import("@/pages/admin/proof-of-enrollment"));
 const ConfirmationOfAttendanceAdminPage = lazyRouteComponent(() => import("@/pages/admin/confirmation-of-attendance"));
+// const CertificateOfParticipationAdminPage = lazyRouteComponent(() => import("@/pages/admin/certificate-of-participation"));
 const AllReports = lazyRouteComponent(() => import("@/pages/admin/finance-management/AllReports"));
 const CityReports = lazyRouteComponent(() => import("@/pages/admin/finance-management/CityReports"));
 const ProgramReports = lazyRouteComponent(() => import("@/pages/admin/finance-management/ProgramReports"));
@@ -281,6 +282,13 @@ export const adminRoutes = [
       "/admin/confirmation-of-attendance",
     ),
   },
+  // {
+  //   path: "/admin/certificate-of-participation",
+  //   component: withPermissionProtection(
+  //     CertificateOfParticipationAdminPage,
+  //     "/admin/certificate-of-participation",
+  //   ),
+  // },
   {
     path: "/admin/teacher-id",
     component: withPermissionProtection(TeacherIdAdminPage, "/admin/teacher-id"),

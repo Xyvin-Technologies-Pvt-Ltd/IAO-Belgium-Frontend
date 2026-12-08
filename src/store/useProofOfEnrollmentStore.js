@@ -4,7 +4,6 @@ import {
   getProofOfEnrollmentApplicationHistory,
   getProofOfEnrollmentEligibility,
   getProofOfEnrollmentList,
-  issueProofOfEnrollment,
   reissueProofOfEnrollment,
   revokeProofOfEnrollment,
   updateProofOfEnrollmentEligibility,
@@ -65,23 +64,6 @@ export const useUpdateProofOfEnrollmentEligibility = () => {
     },
     onError: (error) => {
       toast.error(apiErrorMessage(error, "Failed to update eligibility"));
-    },
-  });
-};
-
-export const useIssueProofOfEnrollment = () => {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: issueProofOfEnrollment,
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["proofOfEnrollmentList"] });
-      queryClient.invalidateQueries({
-        queryKey: ["proofOfEnrollmentHistory"],
-      });
-      toast.success("Proof of enrolment issued");
-    },
-    onError: (error) => {
-      toast.error(apiErrorMessage(error, "Failed to issue document"));
     },
   });
 };

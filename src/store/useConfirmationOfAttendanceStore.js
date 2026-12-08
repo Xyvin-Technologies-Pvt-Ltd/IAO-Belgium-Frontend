@@ -5,7 +5,6 @@ import {
   getConfirmationOfAttendanceEligibility,
   getConfirmationOfAttendanceList,
   getNotIssuedConfirmations,
-  getStudentEligibleModulesForCoa,
   issueConfirmationOfAttendance,
   reissueConfirmationOfAttendance,
   revokeConfirmationOfAttendance,
@@ -43,18 +42,6 @@ export const useConfirmationOfAttendanceEligibility = (
     queryKey: ["confirmationOfAttendanceEligibility", params],
     queryFn: () => getConfirmationOfAttendanceEligibility(params),
     placeholderData: (previousData) => previousData,
-    ...options,
-  });
-};
-
-export const useStudentEligibleModulesForCoa = (
-  applicationId,
-  options = {},
-) => {
-  return useQuery({
-    queryKey: ["confirmationOfAttendanceStudentModules", applicationId],
-    queryFn: () => getStudentEligibleModulesForCoa(applicationId),
-    enabled: Boolean(applicationId),
     ...options,
   });
 };

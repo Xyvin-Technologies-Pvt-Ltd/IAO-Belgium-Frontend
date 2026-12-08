@@ -59,6 +59,7 @@ const routeTree = rootRoute.addChildren([
 // Create and export the router
 export const router = createRouter({
   routeTree,
+  defaultPreload: "intent",
   defaultNotFoundComponent: NotFound,
   defaultErrorComponent: ({ error }) => (
     <ErrorBoundary>
