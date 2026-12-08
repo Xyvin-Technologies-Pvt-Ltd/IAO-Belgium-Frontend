@@ -32,7 +32,6 @@ import {
   getProofOfEnrollmentPdf,
 } from "@/api/proofOfEnrollmentApi";
 import {
-  useIssueProofOfEnrollment,
   useProofOfEnrollmentApplicationHistory,
   useProofOfEnrollmentEligibility,
   useProofOfEnrollmentList,
@@ -192,7 +191,6 @@ const ProofOfEnrollmentAdminPage = () => {
   const [appliedFilters, setAppliedFilters] = useState({
     ...EMPTY_POE_FILTERS,
   });
-  const [issueApplicationId, setIssueApplicationId] = useState("");
   const [eligSearch, setEligSearch] = useState("");
   const debouncedEligSearch = useDebounce(eligSearch, 400);
   const [eligTypeFilter, setEligTypeFilter] = useState("all");
@@ -249,7 +247,6 @@ const ProofOfEnrollmentAdminPage = () => {
     enabled: activeTab === "eligibility",
   });
   const updateEligibility = useUpdateProofOfEnrollmentEligibility();
-  const issueMutation = useIssueProofOfEnrollment();
   const revokeMutation = useRevokeProofOfEnrollment();
   const reissueMutation = useReissueProofOfEnrollment();
 
@@ -456,37 +453,6 @@ const ProofOfEnrollmentAdminPage = () => {
 
       {activeTab === "documents" ? (
         <div className="space-y-6">
-          <section className={`${PANEL_CLASS} space-y-3`}>
-            <h3 className="font-semibold text-dashboard-text dark:text-white">
-              Issue for existing enrolment
-            </h3>
-            <div className="flex flex-wrap items-end gap-3">
-              <div className="min-w-[280px] flex-1">
-                <label className="text-xs text-muted-foreground mb-1 block">
-                  Application ID
-                </label>
-                <Input
-                  placeholder="Mongo application ObjectId"
-                  value={issueApplicationId}
-                  onChange={(e) => setIssueApplicationId(e.target.value.trim())}
-                />
-              </div>
-              <Button
-                disabled={
-                  issueMutation.isPending ||
-                  !/^[a-f\d]{24}$/i.test(issueApplicationId)
-                }
-                onClick={() =>
-                  issueMutation.mutate(issueApplicationId, {
-                    onSuccess: () => setIssueApplicationId(""),
-                  })
-                }
-              >
-                Issue document
-              </Button>
-            </div>
-          </section>
-
           <div className="flex items-center justify-between gap-2">
             <div className="flex-1 flex flex-wrap items-center gap-2">
               <Input

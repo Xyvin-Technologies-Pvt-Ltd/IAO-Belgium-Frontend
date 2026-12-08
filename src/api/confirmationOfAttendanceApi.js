@@ -31,13 +31,6 @@ export const updateConfirmationOfAttendanceEligibility = async (payload) => {
   return response.data;
 };
 
-export const getStudentEligibleModulesForCoa = async (applicationId) => {
-  const response = await axiosInstance.get(
-    `/confirmation-of-attendance/application/${applicationId}/modules`,
-  );
-  return response.data;
-};
-
 export const issueConfirmationOfAttendance = async (payload) => {
   const response = await axiosInstance.post(
     "/confirmation-of-attendance/issue",

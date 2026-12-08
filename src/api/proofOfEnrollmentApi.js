@@ -20,13 +20,6 @@ export const updateProofOfEnrollmentEligibility = async (payload) => {
   return response.data;
 };
 
-export const issueProofOfEnrollment = async (application_id) => {
-  const response = await axiosInstance.post("/proof-of-enrollment/issue", {
-    application_id,
-  });
-  return response.data;
-};
-
 export const revokeProofOfEnrollment = async (id, reason) => {
   const response = await axiosInstance.post(
     `/proof-of-enrollment/${id}/revoke`,

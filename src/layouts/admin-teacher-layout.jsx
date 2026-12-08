@@ -6,8 +6,9 @@ import { Outlet, useRouterState } from "@tanstack/react-router";
 import { BreadcrumbProvider } from "@/context/BreadCrumbContext";
 import { useThemeStore } from "@/store/useThemeStore";
 import { useAuthStore } from "@/store/useAuthStore";
-import { useEffect } from "react";
+import { Suspense, useEffect } from "react";
 import { useTranslation } from "react-i18next";
+import LoadingSpinner from "@/components/common/LoadingSpinner";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -50,10 +51,18 @@ export default function AdminTeacherLayoutComponent() {
   const currentLanguage =
     languages.find((lang) => lang.code === i18n.language) || languages[0];
 
+  const outletFallback = (
+    <div className="flex items-center justify-center min-h-[60vh]">
+      <LoadingSpinner size="lg" text="" />
+    </div>
+  );
+
   if (isPrintOnly) {
     return (
       <BreadcrumbProvider>
-        <Outlet />
+        <Suspense fallback={outletFallback}>
+          <Outlet />
+        </Suspense>
       </BreadcrumbProvider>
     );
   }
@@ -110,7 +119,9 @@ export default function AdminTeacherLayoutComponent() {
           </div>
 
           <div className="flex-1 p-4 overflow-auto [scrollbar-gutter:stable] bg-gradient-to-r from-dashboard-gradient-from to-dashboard-gradient-to">
-            <Outlet />
+            <Suspense fallback={outletFallback}>
+              <Outlet />
+            </Suspense>
           </div>
         </main>
       </BreadcrumbProvider>
