@@ -7,9 +7,9 @@ import {
   getNotIssuedConfirmations,
   getStudentEligibleModulesForCoa,
   issueConfirmationOfAttendance,
-  issueConfirmationOfAttendanceByPlanning,
   reissueConfirmationOfAttendance,
   revokeConfirmationOfAttendance,
+  runConfirmationOfAttendanceCron,
   updateConfirmationOfAttendanceDetails,
   updateConfirmationOfAttendanceEligibility,
 } from "@/api/confirmationOfAttendanceApi";
@@ -107,10 +107,10 @@ export const useIssueConfirmationOfAttendance = () => {
   });
 };
 
-export const useIssueConfirmationOfAttendanceByPlanning = () => {
+export const useRunConfirmationOfAttendanceCron = () => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: issueConfirmationOfAttendanceByPlanning,
+    mutationFn: runConfirmationOfAttendanceCron,
     onSuccess: (res) => {
       queryClient.invalidateQueries({
         queryKey: ["confirmationOfAttendanceList"],
@@ -118,10 +118,10 @@ export const useIssueConfirmationOfAttendanceByPlanning = () => {
       queryClient.invalidateQueries({
         queryKey: ["confirmationOfAttendanceNotIssued"],
       });
-      toast.success(res?.message || "Processed planning candidates");
+      toast.success(res?.message || "COA cron batch completed");
     },
     onError: (error) => {
-      toast.error(apiErrorMessage(error, "Failed to run planning issue"));
+      toast.error(apiErrorMessage(error, "Failed to run COA cron batch"));
     },
   });
 };

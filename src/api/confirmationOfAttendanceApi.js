@@ -46,10 +46,9 @@ export const issueConfirmationOfAttendance = async (payload) => {
   return response.data;
 };
 
-export const issueConfirmationOfAttendanceByPlanning = async (payload) => {
+export const runConfirmationOfAttendanceCron = async () => {
   const response = await axiosInstance.post(
-    "/confirmation-of-attendance/issue-by-planning",
-    payload,
+    "/confirmation-of-attendance/cron/run",
   );
   return response.data;
 };

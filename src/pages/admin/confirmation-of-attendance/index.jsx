@@ -5,6 +5,7 @@ import {
   Download,
   Edit,
   Eye,
+  Play,
   RefreshCw,
   Search,
   ShieldOff,
@@ -33,18 +34,19 @@ import TableSkeleton from "@/components/ui/table/TableSkeleton";
 import RowActionMenu from "@/components/ui/table/RowActionMenu";
 import StatusBadge from "@/components/StatusBadge";
 import { useDebounce } from "@/hooks/useDebounce";
-import { getConfirmationOfAttendancePdf } from "@/api/confirmationOfAttendanceApi";
+import {
+  getConfirmationOfAttendanceHtml,
+  getConfirmationOfAttendancePdf,
+} from "@/api/confirmationOfAttendanceApi";
 import {
   useBulkReissueConfirmationOfAttendance,
   useConfirmationOfAttendanceList,
-  useIssueConfirmationOfAttendance,
   useNotIssuedConfirmations,
   useReissueConfirmationOfAttendance,
+  useRunConfirmationOfAttendanceCron,
 } from "@/store/useConfirmationOfAttendanceStore";
 import {
   CoaEditDetailsModal,
-  CoaIssueByPlanningModal,
-  CoaPreviewModal,
   CoaRevokeModal,
 } from "./CoaModals";
 import CoaEligibilityTab from "./CoaEligibilityTab";
@@ -99,10 +101,8 @@ export default function ConfirmationOfAttendanceAdminPage() {
   const [limit, setLimit] = useState(10);
   const [selectedIds, setSelectedIds] = useState([]);
 
-  const [previewDoc, setPreviewDoc] = useState(null);
   const [editDoc, setEditDoc] = useState(null);
   const [revokeDoc, setRevokeDoc] = useState(null);
-  const [planningTestOpen, setPlanningTestOpen] = useState(false);
 
   const isNotIssuedSegment = docSegment === "not_issued";
 
@@ -142,12 +142,13 @@ export default function ConfirmationOfAttendanceAdminPage() {
 
   const reissueMutation = useReissueConfirmationOfAttendance();
   const bulkReissueMutation = useBulkReissueConfirmationOfAttendance();
-  const issueMutation = useIssueConfirmationOfAttendance();
+  const runCronMutation = useRunConfirmationOfAttendanceCron();
 
   const docs = docsRes?.data || [];
   const docsTotal = docsRes?.total_count || 0;
   const notIssuedRows = notIssuedRes?.data || [];
   const notIssuedTotal = notIssuedRes?.total_count || 0;
+  const cronRun = notIssuedRes?.cron_run || null;
 
   const handleSegmentChange = (seg) => {
     setDocSegment(seg);
@@ -172,6 +173,30 @@ export default function ConfirmationOfAttendanceAdminPage() {
     );
   };
 
+  const handleView = async (id) => {
+    const previewWindow = window.open("", "_blank");
+    if (!previewWindow) {
+      toast.error("Please allow pop-ups to view this document.");
+      return;
+    }
+    try {
+      previewWindow.document.write(
+        `<p style="font-family:sans-serif;padding:24px">Loading document...</p>`,
+      );
+      const html = await getConfirmationOfAttendanceHtml(id);
+      const cleanHtml = String(html).replace(
+        /<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi,
+        "",
+      );
+      previewWindow.document.open();
+      previewWindow.document.write(cleanHtml);
+      previewWindow.document.close();
+    } catch (err) {
+      previewWindow.close();
+      toast.error(err?.response?.data?.message || "Failed to open document");
+    }
+  };
+
   const handleDownloadPdf = async (doc) => {
     try {
       const blob = await getConfirmationOfAttendancePdf(doc._id);
@@ -192,16 +217,6 @@ export default function ConfirmationOfAttendanceAdminPage() {
       { ids: selectedIds, send_email: true },
       { onSuccess: () => setSelectedIds([]) },
     );
-  };
-
-  const handleIssueFromNotIssued = (row, force = false) => {
-    issueMutation.mutate({
-      application_id: row.application_id,
-      component_id: row.component_id || null,
-      skill_day_id: row.skill_day_id || null,
-      force,
-      send_email: true,
-    });
   };
 
   return (
@@ -282,14 +297,17 @@ export default function ConfirmationOfAttendanceAdminPage() {
                   Bulk Reissue ({selectedIds.length})
                 </Button>
               )}
-              <Button
-                size="sm"
-                variant="outline"
-                onClick={() => setPlanningTestOpen(true)}
-              >
-                <RefreshCw className="h-4 w-4 mr-1.5" />
-                Test by Planning
-              </Button>
+              {isNotIssuedSegment && (
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  disabled={runCronMutation.isPending}
+                  onClick={() => runCronMutation.mutate()}
+                >
+                  <Play className="h-4 w-4 mr-1.5" />
+                  {runCronMutation.isPending ? "Running Cron..." : "Run Cron Now"}
+                </Button>
+              )}
             </div>
           </div>
 
@@ -455,7 +473,7 @@ export default function ConfirmationOfAttendanceAdminPage() {
                                   {
                                     label: "View",
                                     icon: Eye,
-                                    onClick: () => setPreviewDoc(doc),
+                                    onClick: () => handleView(doc._id),
                                   },
                                   {
                                     label: "Download PDF",
@@ -509,6 +527,37 @@ export default function ConfirmationOfAttendanceAdminPage() {
             </>
           ) : (
             <>
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border bg-muted/40 px-3 py-2 text-xs text-muted-foreground">
+                {cronRun ? (
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                    <span className="font-medium text-foreground">
+                      Last Cron Result:
+                    </span>
+                    <span>
+                      {cronRun.finished_at
+                        ? moment
+                            .tz(cronRun.finished_at, "Europe/Brussels")
+                            .format("DD-MM-YYYY HH:mm")
+                        : "—"}
+                    </span>
+                    <span>
+                      ({cronRun.trigger_type === "manual" ? "Manual Run" : "Scheduled Cron"})
+                    </span>
+                    <span>
+                      Ended Plannings: {cronRun.summary?.ended_plannings ?? 0} · Issued:{" "}
+                      {cronRun.summary?.issued_count ?? 0} · Skipped:{" "}
+                      {cronRun.summary?.skipped_count ?? 0}
+                    </span>
+                  </div>
+                ) : (
+                  <span>
+                    No cronjob run recorded yet. Click{" "}
+                    <strong className="text-foreground">Run Cron Now</strong> or
+                    wait for the 00:45 daily cron to populate Not Issued results.
+                  </span>
+                )}
+              </div>
+
               <div className="border rounded-lg overflow-hidden bg-background">
                 <Table>
                   <TableHeader>
@@ -521,20 +570,20 @@ export default function ConfirmationOfAttendanceAdminPage() {
                       <TableHead>Attendance</TableHead>
                       <TableHead>Payment</TableHead>
                       <TableHead>Reason Not Issued</TableHead>
-                      <TableHead className="text-right">Action</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
                     {loadingNotIssued ? (
-                      <TableSkeleton rows={limit} columns={9} />
+                      <TableSkeleton rows={limit} columns={8} />
                     ) : notIssuedRows.length === 0 ? (
                       <TableRow>
                         <TableCell
-                          colSpan={9}
+                          colSpan={8}
                           className="text-center py-8 text-muted-foreground"
                         >
-                          No unissued eligible module candidates match the
-                          current filters.
+                          {cronRun
+                            ? "No unissued eligible module candidates match the current filters."
+                            : "No cronjob run recorded yet."}
                         </TableCell>
                       </TableRow>
                     ) : (
@@ -607,30 +656,6 @@ export default function ConfirmationOfAttendanceAdminPage() {
                               {row.reason_label}
                             </Badge>
                           </TableCell>
-                          <TableCell className="text-right">
-                            {row.can_issue_now ? (
-                              <Button
-                                size="sm"
-                                disabled={issueMutation.isPending}
-                                onClick={() =>
-                                  handleIssueFromNotIssued(row, false)
-                                }
-                              >
-                                Issue
-                              </Button>
-                            ) : (
-                              <Button
-                                size="sm"
-                                variant="outline"
-                                disabled={issueMutation.isPending}
-                                onClick={() =>
-                                  handleIssueFromNotIssued(row, true)
-                                }
-                              >
-                                Force Issue
-                              </Button>
-                            )}
-                          </TableCell>
                         </TableRow>
                       ))
                     )}
@@ -651,12 +676,6 @@ export default function ConfirmationOfAttendanceAdminPage() {
         </div>
       )}
 
-      <CoaPreviewModal
-        key={previewDoc?._id || "preview"}
-        doc={previewDoc}
-        open={Boolean(previewDoc)}
-        onClose={() => setPreviewDoc(null)}
-      />
       <CoaEditDetailsModal
         key={editDoc?._id || "edit"}
         doc={editDoc}
@@ -668,11 +687,6 @@ export default function ConfirmationOfAttendanceAdminPage() {
         doc={revokeDoc}
         open={Boolean(revokeDoc)}
         onClose={() => setRevokeDoc(null)}
-      />
-      <CoaIssueByPlanningModal
-        key={planningTestOpen ? "plan-open" : "plan-closed"}
-        open={planningTestOpen}
-        onClose={() => setPlanningTestOpen(false)}
       />
     </div>
   );
