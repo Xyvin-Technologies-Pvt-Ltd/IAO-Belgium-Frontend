@@ -8,14 +8,6 @@ export default defineConfig({
   plugins: [
     react(),
     tailwindcss(),
-    {
-      // Cookiebot auto-blocking otherwise marks the app bundle as "preferences" and blocks the whole app until consent
-      name: "cookiebot-ignore-app-bundle",
-      transformIndexHtml: {
-        order: "post",
-        handler: (html) => html.replaceAll('<script type="module"', '<script type="module" data-cookieconsent="ignore"'),
-      },
-    },
   ],
   resolve: {
     alias: {

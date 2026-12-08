@@ -145,6 +145,27 @@ export const getAdminSidebarData = (t, userPermissions = []) => {
                 url: "/admin/student-id",
               },
               {
+                title: t(
+                  "sidebar.admin.proofOfEnrolment",
+                  "Proof of Enrolment",
+                ),
+                url: "/admin/proof-of-enrollment",
+              },
+              // {
+              //   title: t(
+              //     "sidebar.admin.confirmationOfAttendance",
+              //     "Confirmation of Attendance",
+              //   ),
+              //   url: "/admin/confirmation-of-attendance",
+              // },
+              // {
+              //   title: t(
+              //     "sidebar.admin.certificateOfParticipation",
+              //     "PAM Certificates",
+              //   ),
+              //   url: "/admin/certificate-of-participation",
+              // },
+              {
                 title: t("sidebar.admin.locationChanges", "Location Changes"),
                 url: "/admin/location-changes",
               },
