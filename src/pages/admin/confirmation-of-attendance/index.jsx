@@ -640,7 +640,11 @@ export default function ConfirmationOfAttendanceAdminPage() {
                               }
                             >
                               {row.is_paid
-                                ? "Paid / Free"
+                                ? row.is_free === true
+                                  ? "Free"
+                                  : row.is_free === false
+                                    ? "Paid"
+                                    : "Paid / Free"
                                 : row.balance_due
                                 ? "Balance due"
                                 : "Not paid"}

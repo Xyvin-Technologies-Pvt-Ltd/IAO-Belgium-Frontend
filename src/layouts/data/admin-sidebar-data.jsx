@@ -151,13 +151,13 @@ export const getAdminSidebarData = (t, userPermissions = []) => {
                 ),
                 url: "/admin/proof-of-enrollment",
               },
-              {
-                title: t(
-                  "sidebar.admin.confirmationOfAttendance",
-                  "Confirmation of Attendance",
-                ),
-                url: "/admin/confirmation-of-attendance",
-              },
+              // {
+              //   title: t(
+              //     "sidebar.admin.confirmationOfAttendance",
+              //     "Confirmation of Attendance",
+              //   ),
+              //   url: "/admin/confirmation-of-attendance",
+              // },
               // {
               //   title: t(
               //     "sidebar.admin.certificateOfParticipation",
