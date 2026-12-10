@@ -22,12 +22,19 @@ import {
   useMatchingEligibleApplications,
 } from "@/store/useThesisStore";
 
-const appLabel = (app) => {
+const appLabel = (app, t) => {
   const program = app?.program?.name || "";
   const uid = app?.application_uid || "";
   const intake = app?.intake_name || "";
   const parts = [program, uid, intake].filter(Boolean);
-  return parts.join(" · ") || app?.application_id || "Enrolment";
+  const label = parts.join(" · ") || app?.application_id || "Enrolment";
+  if (app?.program_matches === false) {
+    return `${label} ${t(
+      "thesisManagement.trajectories.programmeNotOnThesis",
+      "(programme not on thesis)"
+    )}`;
+  }
+  return label;
 };
 
 const AddEligibleStudentsModal = ({ open, onClose, thesisId }) => {
@@ -111,7 +118,13 @@ const AddEligibleStudentsModal = ({ open, onClose, thesisId }) => {
               const still =
                 prev &&
                 u.applications.some((a) => a.application_id === prev);
+              const matching = u.applications.filter(
+                (a) => a.program_matches !== false
+              );
               if (still) nextPicks[uid] = prev;
+              else if (matching.length === 1) {
+                nextPicks[uid] = matching[0].application_id;
+              }
             }
           }
           setMatchingByUser(next);
@@ -133,11 +146,24 @@ const AddEligibleStudentsModal = ({ open, onClose, thesisId }) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, thesisId, selectedIds.join(",")]);
 
-  const multiAppUsers = useMemo(() => {
+  const pickerUsers = useMemo(() => {
     return selectedIds
       .map((id) => matchingByUser[id])
-      .filter((u) => u && (u.applications?.length || 0) > 1);
+      .filter(
+        (u) =>
+          u &&
+          ((u.applications?.length || 0) > 1 ||
+            u.applications?.[0]?.program_matches === false)
+      );
   }, [selectedIds, matchingByUser]);
+
+  const hasOtherProgrammeApps = useMemo(
+    () =>
+      pickerUsers.some((u) =>
+        u.applications.some((a) => a.program_matches === false)
+      ),
+    [pickerUsers]
+  );
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -240,15 +266,25 @@ const AddEligibleStudentsModal = ({ open, onClose, thesisId }) => {
             required
           />
 
-          {multiAppUsers.length > 0 && (
+          {pickerUsers.length > 0 && (
             <div className="min-w-0 space-y-3 rounded-md border border-border p-3">
-              <p className="text-sm text-muted-foreground">
-                {t(
-                  "thesisManagement.trajectories.pickEnrolmentHint",
-                  "These students have more than one matching enrolment. Pick which one to add."
-                )}
-              </p>
-              {multiAppUsers.map((u) => {
+              {pickerUsers.some((u) => u.applications.length > 1) ? (
+                <p className="text-sm text-muted-foreground">
+                  {t(
+                    "thesisManagement.trajectories.pickEnrolmentHint",
+                    "These students have more than one matching enrolment. Pick which one to add."
+                  )}
+                </p>
+              ) : null}
+              {hasOtherProgrammeApps ? (
+                <p className="text-sm text-muted-foreground">
+                  {t(
+                    "thesisManagement.trajectories.otherProgrammeHint",
+                    "Enrolments marked \"programme not on thesis\" are outside this thesis's programmes and will be granted manually."
+                  )}
+                </p>
+              ) : null}
+              {pickerUsers.map((u) => {
                 const uid = String(u.user_id);
                 const label =
                   `${u.first_name || ""} ${u.last_name || ""}`.trim() ||
@@ -279,7 +315,7 @@ const AddEligibleStudentsModal = ({ open, onClose, thesisId }) => {
                             value={app.application_id}
                             className="whitespace-normal"
                           >
-                            {appLabel(app)}
+                            {appLabel(app, t)}
                           </SelectItem>
                         ))}
                       </SelectContent>
