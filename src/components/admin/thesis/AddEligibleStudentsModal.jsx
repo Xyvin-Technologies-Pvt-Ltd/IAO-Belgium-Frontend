@@ -218,7 +218,7 @@ const AddEligibleStudentsModal = ({ open, onClose, thesisId }) => {
           </DialogTitle>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit} className="space-y-4 pt-2">
+        <form onSubmit={handleSubmit} className="min-w-0 space-y-4 pt-2">
           <SearchableMultiSelect
             label={t(
               "thesisManagement.trajectories.selectStudents",
@@ -241,7 +241,7 @@ const AddEligibleStudentsModal = ({ open, onClose, thesisId }) => {
           />
 
           {multiAppUsers.length > 0 && (
-            <div className="space-y-3 rounded-md border border-border p-3">
+            <div className="min-w-0 space-y-3 rounded-md border border-border p-3">
               <p className="text-sm text-muted-foreground">
                 {t(
                   "thesisManagement.trajectories.pickEnrolmentHint",
@@ -256,7 +256,7 @@ const AddEligibleStudentsModal = ({ open, onClose, thesisId }) => {
                   u.uid ||
                   uid;
                 return (
-                  <div key={uid} className="space-y-1.5">
+                  <div key={uid} className="min-w-0 space-y-1.5">
                     <Label className="text-sm font-medium">{label}</Label>
                     <Select
                       value={pickedApps[uid] || ""}
@@ -272,11 +272,12 @@ const AddEligibleStudentsModal = ({ open, onClose, thesisId }) => {
                           )}
                         />
                       </SelectTrigger>
-                      <SelectContent>
+                      <SelectContent className="max-w-[var(--radix-select-trigger-width)]">
                         {u.applications.map((app) => (
                           <SelectItem
                             key={app.application_id}
                             value={app.application_id}
+                            className="whitespace-normal"
                           >
                             {appLabel(app)}
                           </SelectItem>
