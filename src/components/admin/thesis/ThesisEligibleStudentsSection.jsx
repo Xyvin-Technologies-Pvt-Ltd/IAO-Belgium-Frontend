@@ -222,7 +222,7 @@ export default function ThesisEligibleStudentsSection({
               </TableCell>
             </TableRow>
           ) : students?.length > 0 ? (
-            students.map((row) => {
+            students.map((row, index) => {
               const student = row.student;
               const studentName = student
                 ? `${student.first_name || ""} ${student.last_name || ""}`.trim() ||
@@ -275,7 +275,9 @@ export default function ThesisEligibleStudentsSection({
               }
 
               return (
-                <TableRow key={row.application?._id || student?._id}>
+                <TableRow
+                  key={`${row.source}-${student?._id || "nouser"}-${row.application?._id || "noapp"}-${index}`}
+                >
                   <TableCell className="font-mono text-xs text-muted-foreground">
                     {student?.uid || "-"}
                   </TableCell>
