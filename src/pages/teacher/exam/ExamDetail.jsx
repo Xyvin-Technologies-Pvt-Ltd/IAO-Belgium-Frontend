@@ -130,11 +130,14 @@ const ExamDetail = () => {
 
     const checkSessionDate = () => {
       const today = getNow().format("YYYY-MM-DD");
-      const sessionDate = getMoment(
-        examData.data.first_session.session_date,
+      const { first_session, last_session } = examData.data;
+      const firstDate = getMoment(first_session.session_date).format("YYYY-MM-DD");
+      const lastDate = getMoment(
+        (last_session || first_session).session_date,
       ).format("YYYY-MM-DD");
       setCanStart(
-        today === sessionDate &&
+        today >= firstDate &&
+          today <= lastDate &&
           examData.data.exam_session_status !== "started",
       );
     };
