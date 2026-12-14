@@ -50,15 +50,11 @@ import {
   CoaRevokeModal,
 } from "./CoaModals";
 import CoaEligibilityTab from "./CoaEligibilityTab";
-
-const PROGRAM_TYPE_OPTIONS = [
-  "Master of Science",
-  "Lateral Entry Master of Science",
-  "Diploma",
-  "Manual Therapie",
-  "Post Academic Module",
-  "Standalone",
-];
+import CoaFilterDrawer from "./CoaFilterDrawer";
+import {
+  EMPTY_COA_FILTERS,
+  countActiveCoaFilters,
+} from "./coaFilters";
 
 const REASON_OPTIONS = [
   { value: "all", label: "All cron-due reasons" },
@@ -94,9 +90,12 @@ export default function ConfirmationOfAttendanceAdminPage() {
   const [docSegment, setDocSegment] = useState("issued"); // issued | revoked | not_issued | all
   const [search, setSearch] = useState("");
   const debouncedSearch = useDebounce(search, 300);
-  const [programType, setProgramType] = useState("all");
   const [sourceType, setSourceType] = useState("all");
   const [reasonFilter, setReasonFilter] = useState("all");
+  const [draftFilters, setDraftFilters] = useState({ ...EMPTY_COA_FILTERS });
+  const [appliedFilters, setAppliedFilters] = useState({
+    ...EMPTY_COA_FILTERS,
+  });
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(10);
   const [selectedIds, setSelectedIds] = useState([]);
@@ -106,28 +105,81 @@ export default function ConfirmationOfAttendanceAdminPage() {
 
   const isNotIssuedSegment = docSegment === "not_issued";
 
-  const listParams = useMemo(
+  const activeFiltersCount = useMemo(
+    () => countActiveCoaFilters(appliedFilters, isNotIssuedSegment),
+    [appliedFilters, isNotIssuedSegment],
+  );
+
+  const sharedFilterParams = useMemo(
     () => ({
-      status: docSegment === "not_issued" ? "issued" : docSegment,
       source_type: sourceType,
-      program_type: programType === "all" ? "" : programType,
+      program_type:
+        appliedFilters.program_type !== "all"
+          ? appliedFilters.program_type
+          : undefined,
+      program:
+        appliedFilters.program !== "all" ? appliedFilters.program : undefined,
+      batch: appliedFilters.batch !== "all" ? appliedFilters.batch : undefined,
+      component:
+        appliedFilters.component !== "all"
+          ? appliedFilters.component
+          : undefined,
+      academic_year:
+        appliedFilters.academic_year !== "all"
+          ? appliedFilters.academic_year
+          : undefined,
+      language:
+        appliedFilters.language !== "all" ? appliedFilters.language : undefined,
+      city: appliedFilters.city !== "all" ? appliedFilters.city : undefined,
+      is_online:
+        appliedFilters.is_online !== "all"
+          ? appliedFilters.is_online
+          : undefined,
       search: debouncedSearch,
       page,
       limit,
     }),
-    [docSegment, sourceType, programType, debouncedSearch, page, limit],
+    [sourceType, appliedFilters, debouncedSearch, page, limit],
+  );
+
+  const listParams = useMemo(
+    () => ({
+      ...sharedFilterParams,
+      status: docSegment === "not_issued" ? "issued" : docSegment,
+      issued_from: appliedFilters.issued_from || undefined,
+      issued_to: appliedFilters.issued_to || undefined,
+    }),
+    [
+      sharedFilterParams,
+      docSegment,
+      appliedFilters.issued_from,
+      appliedFilters.issued_to,
+    ],
   );
 
   const notIssuedParams = useMemo(
     () => ({
-      source_type: sourceType,
-      program_type: programType === "all" ? "" : programType,
+      ...sharedFilterParams,
       reason: reasonFilter,
-      search: debouncedSearch,
-      page,
-      limit,
+      has_present_attendance:
+        appliedFilters.has_present_attendance !== "all"
+          ? appliedFilters.has_present_attendance
+          : undefined,
+      payment_status:
+        appliedFilters.payment_status !== "all"
+          ? appliedFilters.payment_status
+          : undefined,
+      end_from: appliedFilters.end_from || undefined,
+      end_to: appliedFilters.end_to || undefined,
     }),
-    [sourceType, programType, reasonFilter, debouncedSearch, page, limit],
+    [
+      sharedFilterParams,
+      reasonFilter,
+      appliedFilters.has_present_attendance,
+      appliedFilters.payment_status,
+      appliedFilters.end_from,
+      appliedFilters.end_to,
+    ],
   );
 
   const { data: docsRes, isLoading: loadingDocs } =
@@ -342,25 +394,34 @@ export default function ConfirmationOfAttendanceAdminPage() {
               </SelectContent>
             </Select>
 
-            <Select
-              value={programType}
-              onValueChange={(v) => {
-                setProgramType(v);
+            <CoaFilterDrawer
+              draftFilters={draftFilters}
+              setDraftFilters={setDraftFilters}
+              appliedFilters={appliedFilters}
+              setAppliedFilters={setAppliedFilters}
+              isNotIssuedSegment={isNotIssuedSegment}
+              onAfterFilterChange={() => {
                 setPage(1);
+                setSelectedIds([]);
               }}
-            >
-              <SelectTrigger className="w-56">
-                <SelectValue placeholder="All Programme Types" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All Programme Types</SelectItem>
-                {PROGRAM_TYPE_OPTIONS.map((t) => (
-                  <SelectItem key={t} value={t}>
-                    {t}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+            />
+
+            {activeFiltersCount > 0 && (
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={() => {
+                  const resetObj = { ...EMPTY_COA_FILTERS };
+                  setDraftFilters(resetObj);
+                  setAppliedFilters(resetObj);
+                  setPage(1);
+                  setSelectedIds([]);
+                }}
+              >
+                Clear filters
+              </Button>
+            )}
 
             {isNotIssuedSegment && (
               <Select

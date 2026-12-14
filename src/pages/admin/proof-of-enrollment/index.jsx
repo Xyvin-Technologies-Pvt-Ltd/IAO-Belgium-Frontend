@@ -45,7 +45,7 @@ import ProofOfEnrollmentFilterDrawer, {
 
 const PANEL_CLASS =
   "bg-white dark:bg-black/10 border dark:border-white/10 rounded-xl p-4 shadow-sm";
-const TABLE_COLUMNS = 8;
+const TABLE_COLUMNS = 9;
 const ELIGIBILITY_COLUMNS = 6;
 const TZ = "Europe/Brussels";
 const PAGE_TABS = [
@@ -134,9 +134,9 @@ function HistoryModal({ applicationId, open, onClose }) {
                     : "—"}
                   {doc.issued_by ? ` · by ${doc.issued_by}` : ""}
                 </p>
-                {(doc.programme_name || doc.academic_year) && (
+                {(doc.programme_name || doc.year_of_study || doc.academic_year) && (
                   <p className="text-xs text-muted-foreground">
-                    {[doc.programme_name, doc.academic_year]
+                    {[doc.programme_name, doc.year_of_study, doc.academic_year]
                       .filter(Boolean)
                       .join(" · ")}
                   </p>
@@ -498,6 +498,7 @@ const ProofOfEnrollmentAdminPage = () => {
                 <TableHead>Student</TableHead>
                 <TableHead>Student number</TableHead>
                 <TableHead>Programme</TableHead>
+                <TableHead>Year</TableHead>
                 <TableHead>Academic year</TableHead>
                 <TableHead>Issued</TableHead>
                 <TableHead>Status</TableHead>
@@ -531,6 +532,7 @@ const ProofOfEnrollmentAdminPage = () => {
                     </TableCell>
                     <TableCell>{doc.student_number || "—"}</TableCell>
                     <TableCell>{doc.programme_name || "—"}</TableCell>
+                    <TableCell>{doc.year_of_study || "—"}</TableCell>
                     <TableCell>{doc.academic_year || "—"}</TableCell>
                     <TableCell>
                       {doc.issued_at

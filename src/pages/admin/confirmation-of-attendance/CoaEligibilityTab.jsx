@@ -6,13 +6,6 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import {
   Table,
   TableBody,
   TableCell,
@@ -27,34 +20,45 @@ import {
   useConfirmationOfAttendanceEligibility,
   useUpdateConfirmationOfAttendanceEligibility,
 } from "@/store/useConfirmationOfAttendanceStore";
-
-const PROGRAM_TYPE_OPTIONS = [
-  "Master of Science",
-  "Lateral Entry Master of Science",
-  "Diploma",
-  "Manual Therapie",
-  "Post Academic Module",
-  "Standalone",
-];
+import CoaEligibilityFilterDrawer from "./CoaEligibilityFilterDrawer";
+import {
+  EMPTY_COA_ELIGIBILITY_FILTERS,
+  countActiveEligibilityFilters,
+} from "./coaFilters";
 
 export default function CoaEligibilityTab() {
   const [search, setSearch] = useState("");
   const debouncedSearch = useDebounce(search, 300);
-  const [programType, setProgramType] = useState("all");
-  const [eligibleFilter, setEligibleFilter] = useState("all");
+  const [draftFilters, setDraftFilters] = useState({
+    ...EMPTY_COA_ELIGIBILITY_FILTERS,
+  });
+  const [appliedFilters, setAppliedFilters] = useState({
+    ...EMPTY_COA_ELIGIBILITY_FILTERS,
+  });
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(10);
   const [selectedMap, setSelectedMap] = useState({});
 
+  const activeFiltersCount = useMemo(
+    () => countActiveEligibilityFilters(appliedFilters),
+    [appliedFilters],
+  );
+
   const params = useMemo(
     () => ({
       search: debouncedSearch,
-      program_type: programType === "all" ? "" : programType,
-      eligible: eligibleFilter,
+      program_type:
+        appliedFilters.program_type === "all" ? "" : appliedFilters.program_type,
+      eligible: appliedFilters.eligible || "all",
+      language:
+        appliedFilters.language === "all" ? "" : appliedFilters.language,
+      city: appliedFilters.city === "all" ? "" : appliedFilters.city,
+      is_online:
+        appliedFilters.is_online === "all" ? "" : appliedFilters.is_online,
       page,
       limit,
     }),
-    [debouncedSearch, programType, eligibleFilter, page, limit],
+    [debouncedSearch, appliedFilters, page, limit],
   );
 
   const { data: res, isLoading } = useConfirmationOfAttendanceEligibility(params);
@@ -109,7 +113,15 @@ export default function CoaEligibilityTab() {
       apply_to_filter: true,
       filters: {
         source_type: "all",
-        program_type: programType === "all" ? "" : programType,
+        program_type:
+          appliedFilters.program_type === "all"
+            ? ""
+            : appliedFilters.program_type,
+        language:
+          appliedFilters.language === "all" ? "" : appliedFilters.language,
+        city: appliedFilters.city === "all" ? "" : appliedFilters.city,
+        is_online:
+          appliedFilters.is_online === "all" ? "" : appliedFilters.is_online,
         search: debouncedSearch,
       },
     });
@@ -131,41 +143,34 @@ export default function CoaEligibilityTab() {
               }}
             />
           </div>
-          <Select
-            value={programType}
-            onValueChange={(v) => {
-              setProgramType(v);
+
+          <CoaEligibilityFilterDrawer
+            draftFilters={draftFilters}
+            setDraftFilters={setDraftFilters}
+            appliedFilters={appliedFilters}
+            setAppliedFilters={setAppliedFilters}
+            onAfterFilterChange={() => {
               setPage(1);
+              setSelectedMap({});
             }}
-          >
-            <SelectTrigger className="w-56">
-              <SelectValue placeholder="All Types" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All Programme Types</SelectItem>
-              {PROGRAM_TYPE_OPTIONS.map((t) => (
-                <SelectItem key={t} value={t}>
-                  {t}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-          <Select
-            value={eligibleFilter}
-            onValueChange={(v) => {
-              setEligibleFilter(v);
-              setPage(1);
-            }}
-          >
-            <SelectTrigger className="w-40">
-              <SelectValue placeholder="All Status" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All Status</SelectItem>
-              <SelectItem value="true">Enabled</SelectItem>
-              <SelectItem value="false">Disabled</SelectItem>
-            </SelectContent>
-          </Select>
+          />
+
+          {activeFiltersCount > 0 && (
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={() => {
+                const resetObj = { ...EMPTY_COA_ELIGIBILITY_FILTERS };
+                setDraftFilters(resetObj);
+                setAppliedFilters(resetObj);
+                setPage(1);
+                setSelectedMap({});
+              }}
+            >
+              Clear filters
+            </Button>
+          )}
         </div>
 
         <div className="flex items-center gap-2">
