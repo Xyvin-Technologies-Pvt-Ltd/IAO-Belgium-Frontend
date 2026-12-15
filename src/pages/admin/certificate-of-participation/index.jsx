@@ -6,7 +6,6 @@ import {
   Edit,
   Eye,
   Play,
-  Plus,
   RefreshCw,
   Search,
   ShieldOff,
@@ -48,10 +47,14 @@ import {
 } from "@/store/useCertificateOfParticipationStore";
 import {
   CopEditDetailsModal,
-  CopIssueModal,
   CopRevokeModal,
 } from "./CopModals";
 import CopEligibilityTab from "./CopEligibilityTab";
+import CopFilterDrawer from "./CopFilterDrawer";
+import {
+  EMPTY_COP_FILTERS,
+  countActiveCopFilters,
+} from "./copFilters";
 
 const REASON_OPTIONS = [
   { value: "all", label: "All cron reasons" },
@@ -84,34 +87,85 @@ export default function CertificateOfParticipationAdminPage() {
   const [search, setSearch] = useState("");
   const debouncedSearch = useDebounce(search, 300);
   const [reasonFilter, setReasonFilter] = useState("all");
+  const [draftFilters, setDraftFilters] = useState({ ...EMPTY_COP_FILTERS });
+  const [appliedFilters, setAppliedFilters] = useState({
+    ...EMPTY_COP_FILTERS,
+  });
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(10);
   const [selectedIds, setSelectedIds] = useState([]);
 
   const [editDoc, setEditDoc] = useState(null);
   const [revokeDoc, setRevokeDoc] = useState(null);
-  const [issueModalOpen, setIssueModalOpen] = useState(false);
 
   const isNotIssuedSegment = docSegment === "not_issued";
 
-  const listParams = useMemo(
+  const activeFiltersCount = useMemo(
+    () => countActiveCopFilters(appliedFilters, isNotIssuedSegment),
+    [appliedFilters, isNotIssuedSegment],
+  );
+
+  const sharedFilterParams = useMemo(
     () => ({
-      status: isNotIssuedSegment ? "issued" : docSegment,
+      program:
+        appliedFilters.program !== "all" ? appliedFilters.program : undefined,
+      batch: appliedFilters.batch !== "all" ? appliedFilters.batch : undefined,
+      component:
+        appliedFilters.component !== "all"
+          ? appliedFilters.component
+          : undefined,
+      academic_year:
+        appliedFilters.academic_year !== "all"
+          ? appliedFilters.academic_year
+          : undefined,
+      language:
+        appliedFilters.language !== "all" ? appliedFilters.language : undefined,
+      city: appliedFilters.city !== "all" ? appliedFilters.city : undefined,
+      is_online:
+        appliedFilters.is_online !== "all"
+          ? appliedFilters.is_online
+          : undefined,
       search: debouncedSearch,
       page,
       limit,
     }),
-    [docSegment, isNotIssuedSegment, debouncedSearch, page, limit],
+    [appliedFilters, debouncedSearch, page, limit],
+  );
+
+  const listParams = useMemo(
+    () => ({
+      ...sharedFilterParams,
+      status: isNotIssuedSegment ? "issued" : docSegment,
+      issued_from: appliedFilters.issued_from || undefined,
+      issued_to: appliedFilters.issued_to || undefined,
+    }),
+    [
+      sharedFilterParams,
+      docSegment,
+      isNotIssuedSegment,
+      appliedFilters.issued_from,
+      appliedFilters.issued_to,
+    ],
   );
 
   const notIssuedParams = useMemo(
     () => ({
+      ...sharedFilterParams,
       reason: reasonFilter,
-      search: debouncedSearch,
-      page,
-      limit,
+      has_present_attendance:
+        appliedFilters.has_present_attendance !== "all"
+          ? appliedFilters.has_present_attendance
+          : undefined,
+      end_from: appliedFilters.end_from || undefined,
+      end_to: appliedFilters.end_to || undefined,
     }),
-    [reasonFilter, debouncedSearch, page, limit],
+    [
+      sharedFilterParams,
+      reasonFilter,
+      appliedFilters.has_present_attendance,
+      appliedFilters.end_from,
+      appliedFilters.end_to,
+    ],
   );
 
   const { data: docsRes, isLoading: loadingDocs } =
@@ -292,10 +346,6 @@ export default function CertificateOfParticipationAdminPage() {
                   {runCronMutation.isPending ? "Running Cron..." : "Run Cron Now"}
                 </Button>
               )}
-              <Button size="sm" onClick={() => setIssueModalOpen(true)}>
-                <Plus className="h-4 w-4 mr-1.5" />
-                Issue Certificate
-              </Button>
             </div>
           </div>
 
@@ -304,7 +354,7 @@ export default function CertificateOfParticipationAdminPage() {
               <Search className="h-4 w-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
               <Input
                 className="pl-9"
-                placeholder="Search student, PAM name, ID..."
+                placeholder="Search student, PAM, module, ID..."
                 value={search}
                 onChange={(e) => {
                   setSearch(e.target.value);
@@ -312,6 +362,35 @@ export default function CertificateOfParticipationAdminPage() {
                 }}
               />
             </div>
+
+            <CopFilterDrawer
+              draftFilters={draftFilters}
+              setDraftFilters={setDraftFilters}
+              appliedFilters={appliedFilters}
+              setAppliedFilters={setAppliedFilters}
+              isNotIssuedSegment={isNotIssuedSegment}
+              onAfterFilterChange={() => {
+                setPage(1);
+                setSelectedIds([]);
+              }}
+            />
+
+            {activeFiltersCount > 0 && (
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={() => {
+                  const resetObj = { ...EMPTY_COP_FILTERS };
+                  setDraftFilters(resetObj);
+                  setAppliedFilters(resetObj);
+                  setPage(1);
+                  setSelectedIds([]);
+                }}
+              >
+                Clear filters
+              </Button>
+            )}
 
             {isNotIssuedSegment && (
               <Select
@@ -350,6 +429,7 @@ export default function CertificateOfParticipationAdminPage() {
                       <TableHead>ID</TableHead>
                       <TableHead>Student</TableHead>
                       <TableHead>PAM Name</TableHead>
+                      <TableHead>Module</TableHead>
                       <TableHead>Dates / Hours</TableHead>
                       <TableHead>City</TableHead>
                       <TableHead>Issued Date</TableHead>
@@ -359,11 +439,11 @@ export default function CertificateOfParticipationAdminPage() {
                   </TableHeader>
                   <TableBody>
                     {loadingDocs ? (
-                      <TableSkeleton rows={limit} columns={9} />
+                      <TableSkeleton rows={limit} columns={10} />
                     ) : docs.length === 0 ? (
                       <TableRow>
                         <TableCell
-                          colSpan={9}
+                          colSpan={10}
                           className="text-center py-8 text-muted-foreground"
                         >
                           No Certificates of Participation found.
@@ -391,6 +471,9 @@ export default function CertificateOfParticipationAdminPage() {
                           </TableCell>
                           <TableCell className="max-w-[240px] truncate text-sm">
                             {doc.pam_name}
+                          </TableCell>
+                          <TableCell className="max-w-[220px] truncate text-sm">
+                            {doc.module_name || "—"}
                           </TableCell>
                           <TableCell className="text-xs text-muted-foreground">
                             <div>{doc.dates_label || (doc.is_online ? "Online" : "—")}</div>
@@ -499,7 +582,8 @@ export default function CertificateOfParticipationAdminPage() {
                     <TableRow>
                       <TableHead>Student</TableHead>
                       <TableHead>PAM Name</TableHead>
-                      <TableHead>Format</TableHead>
+                      <TableHead>Module</TableHead>
+                      <TableHead>Program Mode</TableHead>
                       <TableHead>End Date</TableHead>
                       <TableHead>Progress / Attendance</TableHead>
                       <TableHead>Reason Not Issued</TableHead>
@@ -507,11 +591,11 @@ export default function CertificateOfParticipationAdminPage() {
                   </TableHeader>
                   <TableBody>
                     {loadingNotIssued ? (
-                      <TableSkeleton rows={limit} columns={6} />
+                      <TableSkeleton rows={limit} columns={7} />
                     ) : notIssuedRows.length === 0 ? (
                       <TableRow>
                         <TableCell
-                          colSpan={6}
+                          colSpan={7}
                           className="text-center py-8 text-muted-foreground"
                         >
                           {cronRun
@@ -521,7 +605,9 @@ export default function CertificateOfParticipationAdminPage() {
                       </TableRow>
                     ) : (
                       notIssuedRows.map((row, idx) => (
-                        <TableRow key={`${row.application_id}-${idx}`}>
+                        <TableRow
+                          key={`${row.application_id}-${row.component_id || idx}`}
+                        >
                           <TableCell className="font-medium">
                             <div>{row.student_name || "—"}</div>
                             <div className="text-xs text-muted-foreground">
@@ -530,6 +616,9 @@ export default function CertificateOfParticipationAdminPage() {
                           </TableCell>
                           <TableCell className="text-sm max-w-[260px] truncate">
                             {row.pam_name}
+                          </TableCell>
+                          <TableCell className="text-sm max-w-[220px] truncate">
+                            {row.module_name || "—"}
                           </TableCell>
                           <TableCell>
                             <Badge
@@ -617,11 +706,6 @@ export default function CertificateOfParticipationAdminPage() {
           onClose={() => setRevokeDoc(null)}
         />
       )}
-
-      <CopIssueModal
-        open={issueModalOpen}
-        onClose={() => setIssueModalOpen(false)}
-      />
     </div>
   );
 }

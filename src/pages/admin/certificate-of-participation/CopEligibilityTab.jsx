@@ -20,21 +20,43 @@ import {
   useCertificateOfParticipationEligibility,
   useUpdateCertificateOfParticipationEligibility,
 } from "@/store/useCertificateOfParticipationStore";
+import CopEligibilityFilterDrawer from "./CopEligibilityFilterDrawer";
+import {
+  EMPTY_COP_ELIGIBILITY_FILTERS,
+  countActiveCopEligibilityFilters,
+} from "./copFilters";
 
 export default function CopEligibilityTab() {
   const [search, setSearch] = useState("");
   const debouncedSearch = useDebounce(search, 300);
+  const [draftFilters, setDraftFilters] = useState({
+    ...EMPTY_COP_ELIGIBILITY_FILTERS,
+  });
+  const [appliedFilters, setAppliedFilters] = useState({
+    ...EMPTY_COP_ELIGIBILITY_FILTERS,
+  });
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(10);
   const [selectedIds, setSelectedIds] = useState([]);
 
+  const activeFiltersCount = useMemo(
+    () => countActiveCopEligibilityFilters(appliedFilters),
+    [appliedFilters],
+  );
+
   const params = useMemo(
     () => ({
       search: debouncedSearch,
+      eligible: appliedFilters.eligible || "all",
+      language:
+        appliedFilters.language === "all" ? "" : appliedFilters.language,
+      city: appliedFilters.city === "all" ? "" : appliedFilters.city,
+      is_online:
+        appliedFilters.is_online === "all" ? "" : appliedFilters.is_online,
       page,
       limit,
     }),
-    [debouncedSearch, page, limit],
+    [debouncedSearch, appliedFilters, page, limit],
   );
 
   const { data: res, isLoading } =
@@ -76,7 +98,14 @@ export default function CopEligibilityTab() {
     updateMutation.mutate({
       eligible,
       apply_to_filter: true,
-      filters: { search: debouncedSearch },
+      filters: {
+        language:
+          appliedFilters.language === "all" ? "" : appliedFilters.language,
+        city: appliedFilters.city === "all" ? "" : appliedFilters.city,
+        is_online:
+          appliedFilters.is_online === "all" ? "" : appliedFilters.is_online,
+        search: debouncedSearch,
+      },
     });
   };
 
@@ -133,17 +162,47 @@ export default function CopEligibilityTab() {
         </div>
       </div>
 
-      <div className="relative w-72">
-        <Search className="h-4 w-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
-        <Input
-          className="pl-9"
-          placeholder="Search PAM name or code..."
-          value={search}
-          onChange={(e) => {
-            setSearch(e.target.value);
+      <div className="flex flex-wrap items-center gap-2.5">
+        <div className="relative w-72">
+          <Search className="h-4 w-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+          <Input
+            className="pl-9"
+            placeholder="Search PAM name or code..."
+            value={search}
+            onChange={(e) => {
+              setSearch(e.target.value);
+              setPage(1);
+            }}
+          />
+        </div>
+
+        <CopEligibilityFilterDrawer
+          draftFilters={draftFilters}
+          setDraftFilters={setDraftFilters}
+          appliedFilters={appliedFilters}
+          setAppliedFilters={setAppliedFilters}
+          onAfterFilterChange={() => {
             setPage(1);
+            setSelectedIds([]);
           }}
         />
+
+        {activeFiltersCount > 0 && (
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            onClick={() => {
+              const resetObj = { ...EMPTY_COP_ELIGIBILITY_FILTERS };
+              setDraftFilters(resetObj);
+              setAppliedFilters(resetObj);
+              setPage(1);
+              setSelectedIds([]);
+            }}
+          >
+            Clear filters
+          </Button>
+        )}
       </div>
 
       <div className="border rounded-lg overflow-hidden bg-background">
@@ -158,7 +217,7 @@ export default function CopEligibilityTab() {
               </TableHead>
               <TableHead>Post Academic Module</TableHead>
               <TableHead>Code</TableHead>
-              <TableHead>Format</TableHead>
+              <TableHead>Program Mode</TableHead>
               <TableHead>Language</TableHead>
               <TableHead>City</TableHead>
               <TableHead className="text-right">Certificate Eligible</TableHead>

@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import {
   bulkReissueConfirmationOfAttendance,
+  getConfirmationOfAttendanceApplicationHistory,
   getConfirmationOfAttendanceEligibility,
   getConfirmationOfAttendanceList,
   getNotIssuedConfirmations,
@@ -45,6 +46,16 @@ export const useConfirmationOfAttendanceEligibility = (
     ...options,
   });
 };
+
+export const useConfirmationOfAttendanceApplicationHistory = (
+  applicationId,
+  { enabled = true } = {},
+) =>
+  useQuery({
+    queryKey: ["confirmationOfAttendanceHistory", applicationId],
+    queryFn: () => getConfirmationOfAttendanceApplicationHistory(applicationId),
+    enabled: Boolean(applicationId) && enabled,
+  });
 
 export const useUpdateConfirmationOfAttendanceEligibility = () => {
   const queryClient = useQueryClient();
@@ -122,6 +133,9 @@ export const useUpdateConfirmationOfAttendanceDetails = () => {
       queryClient.invalidateQueries({
         queryKey: ["confirmationOfAttendanceList"],
       });
+      queryClient.invalidateQueries({
+        queryKey: ["confirmationOfAttendanceHistory"],
+      });
       toast.success(res?.message || "Certificate details updated");
     },
     onError: (error) => {
@@ -139,6 +153,9 @@ export const useReissueConfirmationOfAttendance = () => {
       queryClient.invalidateQueries({
         queryKey: ["confirmationOfAttendanceList"],
       });
+      queryClient.invalidateQueries({
+        queryKey: ["confirmationOfAttendanceHistory"],
+      });
       toast.success("Confirmation of Attendance reissued");
     },
     onError: (error) => {
@@ -154,6 +171,9 @@ export const useBulkReissueConfirmationOfAttendance = () => {
     onSuccess: (res) => {
       queryClient.invalidateQueries({
         queryKey: ["confirmationOfAttendanceList"],
+      });
+      queryClient.invalidateQueries({
+        queryKey: ["confirmationOfAttendanceHistory"],
       });
       toast.success(res?.message || "Bulk reissue completed");
     },
@@ -173,6 +193,9 @@ export const useRevokeConfirmationOfAttendance = () => {
       });
       queryClient.invalidateQueries({
         queryKey: ["confirmationOfAttendanceNotIssued"],
+      });
+      queryClient.invalidateQueries({
+        queryKey: ["confirmationOfAttendanceHistory"],
       });
       toast.success("Confirmation of Attendance revoked");
     },

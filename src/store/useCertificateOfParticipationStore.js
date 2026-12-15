@@ -3,11 +3,9 @@ import { toast } from "sonner";
 import {
   bulkReissueCertificatesOfParticipation,
   getCertificateOfParticipationApplicationHistory,
-  getCertificateOfParticipationCandidates,
   getCertificateOfParticipationEligibility,
   getCertificateOfParticipationList,
   getNotIssuedCertificatesOfParticipation,
-  issueCertificateOfParticipation,
   reissueCertificateOfParticipation,
   revokeCertificateOfParticipation,
   runCertificateOfParticipationCron,
@@ -54,16 +52,6 @@ export const useCertificateOfParticipationApplicationHistory = (
     enabled: Boolean(applicationId) && enabled,
   });
 
-export const useCertificateOfParticipationCandidates = (
-  params,
-  { enabled = true } = {},
-) =>
-  useQuery({
-    queryKey: ["certificateOfParticipationCandidates", params],
-    queryFn: () => getCertificateOfParticipationCandidates(params),
-    enabled,
-  });
-
 export const useUpdateCertificateOfParticipationEligibility = () => {
   const queryClient = useQueryClient();
   return useMutation({
@@ -76,31 +64,6 @@ export const useUpdateCertificateOfParticipationEligibility = () => {
     },
     onError: (error) => {
       toast.error(apiErrorMessage(error, "Failed to update eligibility"));
-    },
-  });
-};
-
-export const useIssueCertificateOfParticipation = () => {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: issueCertificateOfParticipation,
-    onSuccess: (res) => {
-      queryClient.invalidateQueries({
-        queryKey: ["certificateOfParticipationList"],
-      });
-      queryClient.invalidateQueries({
-        queryKey: ["certificateOfParticipationNotIssued"],
-      });
-      queryClient.invalidateQueries({
-        queryKey: ["certificateOfParticipationHistory"],
-      });
-      queryClient.invalidateQueries({
-        queryKey: ["certificateOfParticipationCandidates"],
-      });
-      toast.success(res?.message || "Certificate of Participation issued");
-    },
-    onError: (error) => {
-      toast.error(apiErrorMessage(error, "Failed to issue certificate"));
     },
   });
 };
