@@ -15,6 +15,15 @@ export const getNotIssuedConfirmations = async (params = {}) => {
   return response.data;
 };
 
+export const getConfirmationOfAttendanceApplicationHistory = async (
+  applicationId,
+) => {
+  const response = await axiosInstance.get(
+    `/confirmation-of-attendance/application/${applicationId}/history`,
+  );
+  return response.data;
+};
+
 export const getConfirmationOfAttendanceEligibility = async (params = {}) => {
   const response = await axiosInstance.get(
     "/confirmation-of-attendance/eligibility",
