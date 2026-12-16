@@ -40,6 +40,11 @@ export const unarchiveExam = async (id) => {
   return response.data;
 };
 
+export const copyExam = async (id, data = {}) => {
+  const response = await axiosInstance.post(`/exam/${id}/copy`, data);
+  return response.data;
+};
+
 export const getTeacherExams = async (params) => {
   const response = await axiosInstance.get("/exam/teacher", { params });
   return response.data;
