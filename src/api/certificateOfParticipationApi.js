@@ -31,27 +31,11 @@ export const updateCertificateOfParticipationEligibility = async (payload) => {
   return response.data;
 };
 
-export const getCertificateOfParticipationCandidates = async (params = {}) => {
-  const response = await axiosInstance.get(
-    "/certificate-of-participation/candidates",
-    { params },
-  );
-  return response.data;
-};
-
 export const getCertificateOfParticipationApplicationHistory = async (
   applicationId,
 ) => {
   const response = await axiosInstance.get(
     `/certificate-of-participation/application/${applicationId}/history`,
-  );
-  return response.data;
-};
-
-export const issueCertificateOfParticipation = async (payload) => {
-  const response = await axiosInstance.post(
-    "/certificate-of-participation/issue",
-    payload,
   );
   return response.data;
 };

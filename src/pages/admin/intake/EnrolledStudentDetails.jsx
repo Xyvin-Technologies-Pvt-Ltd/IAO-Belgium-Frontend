@@ -43,6 +43,7 @@ import StudentThesisTab from "@/components/admin/student/StudentThesisTab";
 import StudentEnrollmentsPanel from "@/components/admin/student/StudentEnrollmentsPanel";
 import IdCardDocumentTab from "@/components/id-card/IdCardDocumentTab";
 import ProofOfEnrollmentDocumentTab from "@/components/proof-of-enrollment/ProofOfEnrollmentDocumentTab";
+import ConfirmationOfAttendanceDocumentTab from "@/components/confirmation-of-attendance/ConfirmationOfAttendanceDocumentTab";
 // import CertificateOfParticipationDocumentTab from "@/components/certificate-of-participation/CertificateOfParticipationDocumentTab";
 import ModuleReattemptDialog from "@/components/admin/batch/ModuleReattemptDialog";
 import { Button } from "@/components/ui/button";
@@ -51,9 +52,9 @@ import { Button } from "@/components/ui/button";
 const formatSubmissionType = (type) =>
   type
     ? type
-        .split("_")
-        .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-        .join(" ")
+      .split("_")
+      .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+      .join(" ")
     : "-";
 
 const getDurationUnitLabel = (durationUnit, t) => {
@@ -359,12 +360,12 @@ const EnrolledStudentDetails = () => {
     try {
       const html =
         item.doc_type === "invoice" ||
-        item.doc_type === "credit_note" ||
-        item.doc_type === "refund" ||
-        item.doc_type === "receipt"
+          item.doc_type === "credit_note" ||
+          item.doc_type === "refund" ||
+          item.doc_type === "receipt"
           ? await getInvoicePrintHtml(
-              item.doc_type === "refund" ? item.invoice_id : item._id,
-            )
+            item.doc_type === "refund" ? item.invoice_id : item._id,
+          )
           : await getInvoiceHtml(item._id);
       const iframe = document.createElement("iframe");
       iframe.style.position = "fixed";
@@ -435,93 +436,84 @@ const EnrolledStudentDetails = () => {
         <nav className="-mb-px flex space-x-8">
           <button
             onClick={() => setActiveTab("progress")}
-            className={`py-2 px-1 border-b-2 font-medium text-sm transition-colors cursor-pointer ${
-              activeTab === "progress"
-                ? "border-[#ff8904] text-[#ff8904]"
-                : "border-transparent text-gray-500 dark:text-white/70 hover:text-gray-700 dark:hover:text-white hover:border-gray-300 dark:hover:border-white/30"
-            }`}
+            className={`py-2 px-1 border-b-2 font-medium text-sm transition-colors cursor-pointer ${activeTab === "progress"
+              ? "border-[#ff8904] text-[#ff8904]"
+              : "border-transparent text-gray-500 dark:text-white/70 hover:text-gray-700 dark:hover:text-white hover:border-gray-300 dark:hover:border-white/30"
+              }`}
           >
             {t("studentManagement.tabs.progress", "Academic Progress")}
           </button>
           <button
             onClick={() => setActiveTab("exams")}
-            className={`py-2 px-1 border-b-2 font-medium text-sm transition-colors cursor-pointer ${
-              activeTab === "exams"
-                ? "border-[#ff8904] text-[#ff8904]"
-                : "border-transparent text-gray-500 dark:text-white/70 hover:text-gray-700 dark:hover:text-white hover:border-gray-300 dark:hover:border-white/30"
-            }`}
+            className={`py-2 px-1 border-b-2 font-medium text-sm transition-colors cursor-pointer ${activeTab === "exams"
+              ? "border-[#ff8904] text-[#ff8904]"
+              : "border-transparent text-gray-500 dark:text-white/70 hover:text-gray-700 dark:hover:text-white hover:border-gray-300 dark:hover:border-white/30"
+              }`}
           >
             {t("studentManagement.tabs.exams", "Exams")}
           </button>
           {studentData.program_type === "Manual Therapie" && (
             <button
               onClick={() => setActiveTab("general")}
-              className={`py-2 px-1 border-b-2 font-medium text-sm transition-colors cursor-pointer ${
-                activeTab === "general"
-                  ? "border-[#ff8904] text-[#ff8904]"
-                  : "border-transparent text-gray-500 dark:text-white/70 hover:text-gray-700 dark:hover:text-white hover:border-gray-300 dark:hover:border-white/30"
-              }`}
+              className={`py-2 px-1 border-b-2 font-medium text-sm transition-colors cursor-pointer ${activeTab === "general"
+                ? "border-[#ff8904] text-[#ff8904]"
+                : "border-transparent text-gray-500 dark:text-white/70 hover:text-gray-700 dark:hover:text-white hover:border-gray-300 dark:hover:border-white/30"
+                }`}
             >
               {t("studentManagement.tabs.general", "Module Selection")}
             </button>
           )}
           <button
             onClick={() => setActiveTab("payments")}
-            className={`py-2 px-1 border-b-2 font-medium text-sm transition-colors cursor-pointer ${
-              activeTab === "payments"
-                ? "border-[#ff8904] text-[#ff8904]"
-                : "border-transparent text-gray-500 dark:text-white/70 hover:text-gray-700 dark:hover:text-white hover:border-gray-300 dark:hover:border-white/30"
-            }`}
+            className={`py-2 px-1 border-b-2 font-medium text-sm transition-colors cursor-pointer ${activeTab === "payments"
+              ? "border-[#ff8904] text-[#ff8904]"
+              : "border-transparent text-gray-500 dark:text-white/70 hover:text-gray-700 dark:hover:text-white hover:border-gray-300 dark:hover:border-white/30"
+              }`}
           >
             {t("studentManagement.tabs.payments", "Payments")}
           </button>
           <button
             onClick={() => setActiveTab("transactions")}
-            className={`py-2 px-1 border-b-2 font-medium text-sm transition-colors cursor-pointer ${
-              activeTab === "transactions"
-                ? "border-[#ff8904] text-[#ff8904]"
-                : "border-transparent text-gray-500 dark:text-white/70 hover:text-gray-700 dark:hover:text-white hover:border-gray-300 dark:hover:border-white/30"
-            }`}
+            className={`py-2 px-1 border-b-2 font-medium text-sm transition-colors cursor-pointer ${activeTab === "transactions"
+              ? "border-[#ff8904] text-[#ff8904]"
+              : "border-transparent text-gray-500 dark:text-white/70 hover:text-gray-700 dark:hover:text-white hover:border-gray-300 dark:hover:border-white/30"
+              }`}
           >
             {t("studentManagement.tabs.transactions", "Transactions")}
           </button>
           <button
             onClick={() => setActiveTab("receipts")}
-            className={`py-2 px-1 border-b-2 font-medium text-sm transition-colors cursor-pointer ${
-              activeTab === "receipts"
-                ? "border-[#ff8904] text-[#ff8904]"
-                : "border-transparent text-gray-500 dark:text-white/70 hover:text-gray-700 dark:hover:text-white hover:border-gray-300 dark:hover:border-white/30"
-            }`}
+            className={`py-2 px-1 border-b-2 font-medium text-sm transition-colors cursor-pointer ${activeTab === "receipts"
+              ? "border-[#ff8904] text-[#ff8904]"
+              : "border-transparent text-gray-500 dark:text-white/70 hover:text-gray-700 dark:hover:text-white hover:border-gray-300 dark:hover:border-white/30"
+              }`}
           >
             {t("studentManagement.tabs.receipts", "Receipts")}
           </button>
           <button
             onClick={() => setActiveTab("thesis")}
-            className={`py-2 px-1 border-b-2 font-medium text-sm transition-colors cursor-pointer ${
-              activeTab === "thesis"
-                ? "border-[#ff8904] text-[#ff8904]"
-                : "border-transparent text-gray-500 dark:text-white/70 hover:text-gray-700 dark:hover:text-white hover:border-gray-300 dark:hover:border-white/30"
-            }`}
+            className={`py-2 px-1 border-b-2 font-medium text-sm transition-colors cursor-pointer ${activeTab === "thesis"
+              ? "border-[#ff8904] text-[#ff8904]"
+              : "border-transparent text-gray-500 dark:text-white/70 hover:text-gray-700 dark:hover:text-white hover:border-gray-300 dark:hover:border-white/30"
+              }`}
           >
             {t("studentManagement.tabs.thesis", "Thesis")}
           </button>
           <button
             onClick={() => setActiveTab("documents")}
-            className={`py-2 px-1 border-b-2 font-medium text-sm transition-colors cursor-pointer ${
-              activeTab === "documents"
-                ? "border-[#ff8904] text-[#ff8904]"
-                : "border-transparent text-gray-500 dark:text-white/70 hover:text-gray-700 dark:hover:text-white hover:border-gray-300 dark:hover:border-white/30"
-            }`}
+            className={`py-2 px-1 border-b-2 font-medium text-sm transition-colors cursor-pointer ${activeTab === "documents"
+              ? "border-[#ff8904] text-[#ff8904]"
+              : "border-transparent text-gray-500 dark:text-white/70 hover:text-gray-700 dark:hover:text-white hover:border-gray-300 dark:hover:border-white/30"
+              }`}
           >
             {t("studentManagement.tabs.documents", "Documents")}
           </button>
           <button
             onClick={() => setActiveTab("attachments")}
-            className={`py-2 px-1 border-b-2 font-medium text-sm transition-colors cursor-pointer ${
-              activeTab === "attachments"
-                ? "border-[#ff8904] text-[#ff8904]"
-                : "border-transparent text-gray-500 dark:text-white/70 hover:text-gray-700 dark:hover:text-white hover:border-gray-300 dark:hover:border-white/30"
-            }`}
+            className={`py-2 px-1 border-b-2 font-medium text-sm transition-colors cursor-pointer ${activeTab === "attachments"
+              ? "border-[#ff8904] text-[#ff8904]"
+              : "border-transparent text-gray-500 dark:text-white/70 hover:text-gray-700 dark:hover:text-white hover:border-gray-300 dark:hover:border-white/30"
+              }`}
           >
             {t(
               "studentManagement.tabs.notesAndAttachments",
@@ -539,11 +531,10 @@ const EnrolledStudentDetails = () => {
                 <button
                   key={y}
                   onClick={() => setFilter({ ...filter, year: y })}
-                  className={`py-1.5 px-1 border-b-2 font-semibold text-xs transition-colors cursor-pointer ${
-                    filter.year === y
-                      ? "border-[#ff8904] text-[#ff8904]"
-                      : "border-transparent text-gray-400 dark:text-white/50 hover:text-gray-600 dark:hover:text-white hover:border-gray-200"
-                  }`}
+                  className={`py-1.5 px-1 border-b-2 font-semibold text-xs transition-colors cursor-pointer ${filter.year === y
+                    ? "border-[#ff8904] text-[#ff8904]"
+                    : "border-transparent text-gray-400 dark:text-white/50 hover:text-gray-600 dark:hover:text-white hover:border-gray-200"
+                    }`}
                 >
                   {`${getDurationUnitLabel(studentData?.duration_unit, t)} ${y}`}
                 </button>
@@ -569,149 +560,149 @@ const EnrolledStudentDetails = () => {
               </div>
             ) : (
               <>
-            <AssignedModulesSection
-              modules={modules}
-              applicationId={studentData?.application_id}
-              studentId={studentData?._id}
-              totalYears={totalYears}
-              currentYear={studentData?.current_year || filter?.year || 1}
-              durationUnit={studentData?.duration_unit || "years"}
-              onReattempt={setReattemptModule}
-              onDone={() => {
-                refetch();
-                refetchAttendance();
-              }}
-            />
-
-            <div className="col-span-12">
-              <h3 className="font-semibold mb-4">
-                {t("studentManagement.details.assignedApps", "Assigned APPs")}
-              </h3>
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>
-                      {t("studentManagement.details.app", "APP")}
-                    </TableHead>
-                    <TableHead>
-                      {t("studentManagement.details.type", "Type")}
-                    </TableHead>
-                    <TableHead>
-                      {t("studentManagement.details.scores", "Scores")}
-                    </TableHead>
-                    <TableHead>
-                      {t("studentManagement.table.status", "Status")}
-                    </TableHead>
-                    <TableHead>
-                      {t(
-                        "studentManagement.details.submittedDate",
-                        "Submitted Date",
-                      )}
-                    </TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {apps.length > 0 ? (
-                    apps.map((app) => (
-                      <TableRow key={app._id}>
-                        <TableCell>{app.name}</TableCell>
-                        <TableCell>
-                          {formatSubmissionType(app.submission_type)}
-                        </TableCell>
-                        <TableCell>{app.score ?? "-"}</TableCell>
-                        <TableCell>
-                          <StatusBadge status={getAppStatus(app)} />
-                        </TableCell>
-                        <TableCell>
-                          {formatTZ(app.submitted_at, "DD MMM YYYY") || "-"}
-                        </TableCell>
-                      </TableRow>
-                    ))
-                  ) : (
-                    <TableRow>
-                      <TableCell
-                        colSpan={5}
-                        className="text-center text-muted-foreground"
-                      >
-                        {t(
-                          "studentManagement.details.noAssignedApps",
-                          "No APPs assigned",
-                        )}
-                      </TableCell>
-                    </TableRow>
-                  )}
-                </TableBody>
-              </Table>
-            </div>
-
-            {!studentData?.is_online && (
-              <div className="col-span-12">
-                <h3 className="font-semibold mb-4">
-                  {t("studentManagement.details.attendance", "Attendance")}
-                </h3>
-                <div className="border border-sidebar-border rounded-lg overflow-hidden">
-                  <StudentAttendanceTable
-                    modules={attendanceModules}
-                    isLoading={attendanceLoading}
-                    error={attendanceError}
-                    refetch={refetchAttendance}
-                    isFetching={attendanceFetching}
-                  />
-                </div>
-              </div>
-            )}
-            {yearHistory.showArchivePanel && (
-              <div className="col-span-12">
-                <PreMigrationHistory
-                  cvId={yearHistory.cvId}
-                  yearBucket={yearHistory.yearBucket}
-                  year={filter.year}
+                <AssignedModulesSection
+                  modules={modules}
+                  applicationId={studentData?.application_id}
+                  studentId={studentData?._id}
+                  totalYears={totalYears}
+                  currentYear={studentData?.current_year || filter?.year || 1}
+                  durationUnit={studentData?.duration_unit || "years"}
+                  onReattempt={setReattemptModule}
+                  onDone={() => {
+                    refetch();
+                    refetchAttendance();
+                  }}
                 />
-              </div>
-            )}
+
+                <div className="col-span-12">
+                  <h3 className="font-semibold mb-4">
+                    {t("studentManagement.details.assignedApps", "Assigned APPs")}
+                  </h3>
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead>
+                          {t("studentManagement.details.app", "APP")}
+                        </TableHead>
+                        <TableHead>
+                          {t("studentManagement.details.type", "Type")}
+                        </TableHead>
+                        <TableHead>
+                          {t("studentManagement.details.scores", "Scores")}
+                        </TableHead>
+                        <TableHead>
+                          {t("studentManagement.table.status", "Status")}
+                        </TableHead>
+                        <TableHead>
+                          {t(
+                            "studentManagement.details.submittedDate",
+                            "Submitted Date",
+                          )}
+                        </TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {apps.length > 0 ? (
+                        apps.map((app) => (
+                          <TableRow key={app._id}>
+                            <TableCell>{app.name}</TableCell>
+                            <TableCell>
+                              {formatSubmissionType(app.submission_type)}
+                            </TableCell>
+                            <TableCell>{app.score ?? "-"}</TableCell>
+                            <TableCell>
+                              <StatusBadge status={getAppStatus(app)} />
+                            </TableCell>
+                            <TableCell>
+                              {formatTZ(app.submitted_at, "DD MMM YYYY") || "-"}
+                            </TableCell>
+                          </TableRow>
+                        ))
+                      ) : (
+                        <TableRow>
+                          <TableCell
+                            colSpan={5}
+                            className="text-center text-muted-foreground"
+                          >
+                            {t(
+                              "studentManagement.details.noAssignedApps",
+                              "No APPs assigned",
+                            )}
+                          </TableCell>
+                        </TableRow>
+                      )}
+                    </TableBody>
+                  </Table>
+                </div>
+
+                {!studentData?.is_online && (
+                  <div className="col-span-12">
+                    <h3 className="font-semibold mb-4">
+                      {t("studentManagement.details.attendance", "Attendance")}
+                    </h3>
+                    <div className="border border-sidebar-border rounded-lg overflow-hidden">
+                      <StudentAttendanceTable
+                        modules={attendanceModules}
+                        isLoading={attendanceLoading}
+                        error={attendanceError}
+                        refetch={refetchAttendance}
+                        isFetching={attendanceFetching}
+                      />
+                    </div>
+                  </div>
+                )}
+                {yearHistory.showArchivePanel && (
+                  <div className="col-span-12">
+                    <PreMigrationHistory
+                      cvId={yearHistory.cvId}
+                      yearBucket={yearHistory.yearBucket}
+                      year={filter.year}
+                    />
+                  </div>
+                )}
               </>
             )}
 
             <div className="col-span-12">
-                <div className="mb-4 flex items-center justify-between">
-                  <h3 className="font-semibold text-gray-900 dark:text-white">
-                    {t(
-                      "studentManagement.details.specialExceptions",
-                      "Special Exceptions",
-                    )}
-                  </h3>
-                    <button
-                      onClick={() => setIsEditModalOpen(true)}
-                      className="text-[#ff8904] hover:text-[#e07b03] font-medium text-sm transition-colors cursor-pointer"
-                    >
-                      {t(
-                        "studentManagement.details.configureExceptions",
-                        "Configure",
-                      )}
-                    </button>
-                </div>
-                <div className="border border-sidebar-border rounded-lg p-5 bg-card text-card-foreground shadow-sm">
-                  {studentData.special_exceptions &&
-                  studentData.special_exceptions.length > 0 ? (
-                    <div className="flex flex-wrap gap-2">
-                      {studentData.special_exceptions.map((ex) => (
-                        <span
-                          key={ex._id}
-                          className="inline-flex items-center px-3 py-1.5 rounded-full text-xs font-semibold bg-orange-100 text-orange-800 dark:bg-orange-950/50 dark:text-orange-300 border border-orange-200 dark:border-orange-900/50"
-                        >
-                          {ex.name} (+{ex.extra_time_min} min)
-                        </span>
-                      ))}
-                    </div>
-                  ) : (
-                    <p className="text-sm text-muted-foreground py-2">
-                      {t(
-                        "studentManagement.details.noExceptions",
-                        "No exceptions configured. Default exam settings apply.",
-                      )}
-                    </p>
+              <div className="mb-4 flex items-center justify-between">
+                <h3 className="font-semibold text-gray-900 dark:text-white">
+                  {t(
+                    "studentManagement.details.specialExceptions",
+                    "Special Exceptions",
                   )}
-                </div>
+                </h3>
+                <button
+                  onClick={() => setIsEditModalOpen(true)}
+                  className="text-[#ff8904] hover:text-[#e07b03] font-medium text-sm transition-colors cursor-pointer"
+                >
+                  {t(
+                    "studentManagement.details.configureExceptions",
+                    "Configure",
+                  )}
+                </button>
+              </div>
+              <div className="border border-sidebar-border rounded-lg p-5 bg-card text-card-foreground shadow-sm">
+                {studentData.special_exceptions &&
+                  studentData.special_exceptions.length > 0 ? (
+                  <div className="flex flex-wrap gap-2">
+                    {studentData.special_exceptions.map((ex) => (
+                      <span
+                        key={ex._id}
+                        className="inline-flex items-center px-3 py-1.5 rounded-full text-xs font-semibold bg-orange-100 text-orange-800 dark:bg-orange-950/50 dark:text-orange-300 border border-orange-200 dark:border-orange-900/50"
+                      >
+                        {ex.name} (+{ex.extra_time_min} min)
+                      </span>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="text-sm text-muted-foreground py-2">
+                    {t(
+                      "studentManagement.details.noExceptions",
+                      "No exceptions configured. Default exam settings apply.",
+                    )}
+                  </p>
+                )}
+              </div>
             </div>
 
             {/* Profile Change Audit History Section */}
@@ -965,9 +956,9 @@ const EnrolledStudentDetails = () => {
                               <Download size={14} />
                               {item.doc_type === "credit_note"
                                 ? t(
-                                    "studentManagement.details.viewCreditNote",
-                                    "View credit note",
-                                  )
+                                  "studentManagement.details.viewCreditNote",
+                                  "View credit note",
+                                )
                                 : t("studentManagement.details.viewInvoice")}
                             </button>
                           ) : null}
@@ -1235,6 +1226,9 @@ const EnrolledStudentDetails = () => {
             userName={`${studentData.first_name || ""} ${studentData.last_name || ""}`.trim()}
           />
           <ProofOfEnrollmentDocumentTab
+            applicationId={studentData.application_id || id}
+          />
+          <ConfirmationOfAttendanceDocumentTab
             applicationId={studentData.application_id || id}
           />
           {/* <CertificateOfParticipationDocumentTab

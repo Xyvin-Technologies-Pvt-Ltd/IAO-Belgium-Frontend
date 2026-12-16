@@ -97,7 +97,10 @@ const CertificateOfParticipationDocumentTab = ({ applicationId }) => {
                 </span>
                 <StatusBadge status={doc.status} />
               </div>
-              <div className="text-sm font-medium truncate">{doc.pam_name}</div>
+              <div className="text-sm font-medium truncate">
+                {doc.pam_name}
+                {doc.module_name ? ` · ${doc.module_name}` : ""}
+              </div>
               <div className="text-xs text-muted-foreground">
                 Issued: {formatDate(doc.issued_at)}
                 {doc.dates_label ? ` · ${doc.dates_label}` : ""}
