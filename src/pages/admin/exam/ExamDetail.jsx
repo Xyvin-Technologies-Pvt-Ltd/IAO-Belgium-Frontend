@@ -1,21 +1,19 @@
-import { useEffect } from "react";
-import { useParams } from "@tanstack/react-router";
-import { ArrowLeft, Edit, Archive, Send } from "lucide-react";
+import { useEffect, useState } from "react";
+import { useNavigate, useParams } from "@tanstack/react-router";
+import { Archive, Copy, Edit, GraduationCap, HelpCircle, Send, Timer } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useTranslation } from "react-i18next";
 import {
   useGetExamById,
   usePublishExam,
   useArchiveExam,
+  useCopyExam,
 } from "@/store/useExamStore";
 import { LoadingState, ErrorMessage } from "@/components/common";
 import { useBreadcrumb } from "@/context/BreadCrumbContext";
 import ExamStatusBadge from "@/components/admin/exam/ExamStatusBadge";
 import DashboardCard from "@/components/admin/dashboard/DashboardCard";
-import { HelpCircle, GraduationCap, Timer } from "lucide-react";
 import ExamForm from "@/components/admin/exam/ExamForm";
-import { useNavigate } from "@tanstack/react-router";
-import { useState } from "react";
 import { toast } from "sonner";
 import { useCanModify } from "@/hooks/useCanModify";
 import FeedbackInstructionsEditor from "@/components/admin/exam/FeedbackInstructionsEditor";
@@ -32,6 +30,7 @@ const ExamDetail = () => {
   const { data: examData, isLoading, error, refetch } = useGetExamById(id);
   const publishExam = usePublishExam();
   const archiveExam = useArchiveExam();
+  const copyExam = useCopyExam();
 
   useEffect(() => {
     if (examData?.data) {
@@ -77,6 +76,21 @@ const ExamDetail = () => {
       return;
     }
     setIsFormOpen(true);
+  };
+
+  const handleCopy = async () => {
+    try {
+      const response = await copyExam.mutateAsync(id);
+      const copiedId = response?.data?._id;
+      if (copiedId) {
+        navigate({
+          to: "/admin/examination/exams/$id",
+          params: { id: copiedId },
+        });
+      }
+    } catch {
+      // Error handled by store
+    }
   };
 
   if (isLoading) {
@@ -133,6 +147,18 @@ const ExamDetail = () => {
           </div>
         </div>
         <div className="flex gap-2">
+          {canModify && (
+            <Button
+              variant="outline"
+              onClick={handleCopy}
+              disabled={copyExam.isPending}
+            >
+              <Copy className="h-4 w-4 mr-2" />
+              {copyExam.isPending
+                ? t("exam.copying", "Copying...")
+                : t("exam.copy", "Copy")}
+            </Button>
+          )}
           {canModify && exam.status === "draft" && (
             <>
               <Button variant="outline" onClick={handleEdit}>
