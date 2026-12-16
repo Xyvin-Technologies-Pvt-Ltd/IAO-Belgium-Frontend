@@ -10,6 +10,7 @@ import { useThemeStore } from "./store/useThemeStore";
 import { useAuthStore } from "./store/useAuthStore";
 import { queryClient } from "./queryClient";
 import "./i18n/config";
+import "./lib/posthog";
 
 // Initialize theme on app start
 useThemeStore.getState().initializeTheme();
