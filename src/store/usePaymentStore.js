@@ -14,6 +14,11 @@ import {
   exportAnalyticsBatchCsv,
   exportAnalyticsModuleCsv,
   exportInvoicesCsv,
+  getUnpaidModulesByStudent,
+  getUnpaidModulesStudentDetail,
+  getUnpaidModulesByModule,
+  getUnpaidModulesModuleDetail,
+  exportUnpaidModulesReport,
   createPayment,
   getTransactionLogs,
   getKmoApplications,
@@ -345,6 +350,71 @@ export const useExportInvoicesCsv = () => {
     },
     onSuccess: (data, vars) => {
       downloadCsv(data, "all-reports", vars?.format);
+      toast.success(
+        i18n.t("finance.messages.csvExported", "Export downloaded successfully"),
+      );
+    },
+    onError: (error) => {
+      toast.error(
+        error?.message ||
+          i18n.t("finance.messages.csvExportFailed", "Failed to export"),
+      );
+    },
+  });
+};
+
+export const useGetUnpaidModulesByStudent = (filter, options = {}) => {
+  return useQuery({
+    queryKey: ["unpaid-modules-by-student", filter],
+    queryFn: () => getUnpaidModulesByStudent(filter),
+    staleTime: 60000,
+    placeholderData: (previousData) => previousData,
+    ...options,
+  });
+};
+
+export const useGetUnpaidModulesStudentDetail = (studentId, filter, options = {}) => {
+  return useQuery({
+    queryKey: ["unpaid-modules-student-detail", studentId, filter],
+    queryFn: () => getUnpaidModulesStudentDetail(studentId, filter),
+    enabled: !!studentId,
+    staleTime: 30000,
+    ...options,
+  });
+};
+
+export const useGetUnpaidModulesByModule = (filter, options = {}) => {
+  return useQuery({
+    queryKey: ["unpaid-modules-by-module", filter],
+    queryFn: () => getUnpaidModulesByModule(filter),
+    staleTime: 60000,
+    placeholderData: (previousData) => previousData,
+    ...options,
+  });
+};
+
+export const useGetUnpaidModulesModuleDetail = (planningId, filter, options = {}) => {
+  return useQuery({
+    queryKey: ["unpaid-modules-module-detail", planningId, filter],
+    queryFn: () => getUnpaidModulesModuleDetail(planningId, filter),
+    enabled: !!planningId,
+    staleTime: 30000,
+    ...options,
+  });
+};
+
+export const useExportUnpaidModulesReport = () => {
+  return useMutation({
+    mutationFn: exportUnpaidModulesReport,
+    onSuccess: (data, vars) => {
+      const prefix =
+        vars?.view === "module"
+          ? "unpaid-past-modules-by-module"
+          : "unpaid-past-modules-by-student";
+      triggerBlobDownload(
+        data,
+        `${prefix}-${Date.now()}.${vars?.format === "xlsx" ? "xlsx" : "csv"}`,
+      );
       toast.success(
         i18n.t("finance.messages.csvExported", "Export downloaded successfully"),
       );

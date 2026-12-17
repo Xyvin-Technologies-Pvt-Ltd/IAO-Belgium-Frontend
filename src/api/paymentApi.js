@@ -261,3 +261,74 @@ export const adminReconcileThirdParty = async (id) => {
     throw error.response?.data || error;
   }
 };
+
+const serializeUnpaidModulesParams = (params = {}) => {
+  const out = {};
+  Object.entries(params).forEach(([key, val]) => {
+    if (val === undefined || val === null || val === "" || val === "all") return;
+    if (Array.isArray(val)) {
+      if (val.length > 0) out[key] = val.join(",");
+    } else {
+      out[key] = val;
+    }
+  });
+  return out;
+};
+
+export const getUnpaidModulesByStudent = async (params) => {
+  try {
+    const response = await axiosInstance.get(`/payment/analytics/unpaid-modules/students`, {
+      params: serializeUnpaidModulesParams(params),
+    });
+    return response.data;
+  } catch (error) {
+    throw error.response?.data || error;
+  }
+};
+
+export const getUnpaidModulesStudentDetail = async (studentId, params) => {
+  try {
+    const response = await axiosInstance.get(
+      `/payment/analytics/unpaid-modules/students/${studentId}`,
+      { params: serializeUnpaidModulesParams(params) },
+    );
+    return response.data;
+  } catch (error) {
+    throw error.response?.data || error;
+  }
+};
+
+export const getUnpaidModulesByModule = async (params) => {
+  try {
+    const response = await axiosInstance.get(`/payment/analytics/unpaid-modules/modules`, {
+      params: serializeUnpaidModulesParams(params),
+    });
+    return response.data;
+  } catch (error) {
+    throw error.response?.data || error;
+  }
+};
+
+export const getUnpaidModulesModuleDetail = async (planningId, params) => {
+  try {
+    const response = await axiosInstance.get(
+      `/payment/analytics/unpaid-modules/modules/${planningId}`,
+      { params: serializeUnpaidModulesParams(params) },
+    );
+    return response.data;
+  } catch (error) {
+    throw error.response?.data || error;
+  }
+};
+
+export const exportUnpaidModulesReport = async (params) => {
+  try {
+    const response = await axiosInstance.get(`/payment/analytics/unpaid-modules/export`, {
+      params: serializeUnpaidModulesParams(params),
+      responseType: "blob",
+    });
+    return response.data;
+  } catch (error) {
+    throw error.response?.data || error;
+  }
+};

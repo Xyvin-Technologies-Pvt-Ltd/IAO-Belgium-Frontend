@@ -1,21 +1,34 @@
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Cropper from "react-easy-crop";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { uploadFile } from "@/api/uploadApi";
 
+const UNREADABLE_IMAGE_MSG =
+  "Could not decode this image. Please use a JPG or PNG file.";
+
 async function getCroppedBlob(imageSrc, cropPixels) {
   const image = await new Promise((resolve, reject) => {
     const img = new Image();
     img.addEventListener("load", () => resolve(img));
-    img.addEventListener("error", reject);
-    img.crossOrigin = "anonymous";
+    img.addEventListener("error", () =>
+      reject(new Error(UNREADABLE_IMAGE_MSG)),
+    );
+    if (!/^(blob:|data:)/i.test(imageSrc)) {
+      img.crossOrigin = "anonymous";
+    }
     img.src = imageSrc;
   });
 
   const canvas = document.createElement("canvas");
   const ctx = canvas.getContext("2d");
+  if (!ctx) {
+    throw new Error("Unable to prepare image canvas");
+  }
   const { width, height, x, y } = cropPixels;
+  if (!width || !height || width <= 0 || height <= 0) {
+    throw new Error("Invalid crop area");
+  }
   canvas.width = width;
   canvas.height = height;
   ctx.drawImage(image, x, y, width, height, 0, 0, width, height);
@@ -41,38 +54,88 @@ const StudentIdPhotoCropModal = ({
   isSubmitting = false,
 }) => {
   const [imageSrc, setImageSrc] = useState(null);
+  const [imageError, setImageError] = useState(null);
   const [crop, setCrop] = useState({ x: 0, y: 0 });
   const [zoom, setZoom] = useState(1);
   const [croppedAreaPixels, setCroppedAreaPixels] = useState(null);
   const [uploading, setUploading] = useState(false);
+  const objectUrlRef = useRef(null);
+  const loadSeqRef = useRef(0);
+
+  const revokeObjectUrl = useCallback(() => {
+    if (objectUrlRef.current) {
+      URL.revokeObjectURL(objectUrlRef.current);
+      objectUrlRef.current = null;
+    }
+  }, []);
+
+  useEffect(() => revokeObjectUrl, [revokeObjectUrl]);
 
   const onCropComplete = useCallback((_area, pixels) => {
     setCroppedAreaPixels(pixels);
   }, []);
 
-  const reset = () => {
+  const reset = useCallback(() => {
+    loadSeqRef.current += 1;
+    revokeObjectUrl();
     setImageSrc(null);
+    setImageError(null);
     setCrop({ x: 0, y: 0 });
     setZoom(1);
     setCroppedAreaPixels(null);
-  };
+  }, [revokeObjectUrl]);
 
   const handleClose = () => {
     reset();
     onClose?.();
   };
 
+  const handleMediaError = useCallback(() => {
+    reset();
+    setImageError(UNREADABLE_IMAGE_MSG);
+    toast.error(UNREADABLE_IMAGE_MSG);
+  }, [reset]);
+
   const handleFile = (e) => {
     const file = e.target.files?.[0];
+    e.target.value = "";
     if (!file) return;
-    if (!file.type.startsWith("image/")) {
+    if (file.type && !file.type.startsWith("image/")) {
       toast.error("Please choose an image file");
       return;
     }
-    const reader = new FileReader();
-    reader.onload = () => setImageSrc(reader.result);
-    reader.readAsDataURL(file);
-    e.target.value = "";
+
+    const seq = ++loadSeqRef.current;
+    const objectUrl = URL.createObjectURL(file);
+    const probe = new Image();
+    probe.onload = () => {
+      if (seq !== loadSeqRef.current) {
+        URL.revokeObjectURL(objectUrl);
+        return;
+      }
+      if (!probe.naturalWidth || !probe.naturalHeight) {
+        URL.revokeObjectURL(objectUrl);
+        reset();
+        setImageError(UNREADABLE_IMAGE_MSG);
+        toast.error(UNREADABLE_IMAGE_MSG);
+        return;
+      }
+      revokeObjectUrl();
+      objectUrlRef.current = objectUrl;
+      setImageError(null);
+      setCrop({ x: 0, y: 0 });
+      setZoom(1);
+      setCroppedAreaPixels(null);
+      setImageSrc(objectUrl);
+    };
+    probe.onerror = () => {
+      URL.revokeObjectURL(objectUrl);
+      if (seq !== loadSeqRef.current) return;
+      reset();
+      setImageError(UNREADABLE_IMAGE_MSG);
+      toast.error(UNREADABLE_IMAGE_MSG);
+    };
+    probe.src = objectUrl;
   };
 
   const handleAccept = async () => {
@@ -102,6 +165,7 @@ const StudentIdPhotoCropModal = ({
         // Issue/reissue mutation already toasts the API message
       }
     } catch (err) {
+      console.error("Student ID photo upload failed:", err);
       toast.error(
         err?.response?.data?.message || err?.message || "Failed to upload photo",
       );
@@ -135,6 +199,7 @@ const StudentIdPhotoCropModal = ({
                   onCropChange={setCrop}
                   onZoomChange={setZoom}
                   onCropComplete={onCropComplete}
+                  mediaProps={{ onError: handleMediaError }}
                 />
               ) : (
                 <div className="flex h-full w-full items-center justify-center text-sm text-gray-400">
@@ -145,6 +210,11 @@ const StudentIdPhotoCropModal = ({
             <p className="mt-3 text-center text-xs text-muted-foreground">
               ID photo frame: 21.8 x 28.9 mm (3:4)
             </p>
+            {imageError && (
+              <p className="mt-2 text-center text-xs text-red-600">
+                {imageError}
+              </p>
+            )}
           </div>
 
           <div className="space-y-4">
