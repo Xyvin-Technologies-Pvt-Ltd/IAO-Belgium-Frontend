@@ -11,6 +11,7 @@ import {
   Layers,
   Unlink2,
   Link2,
+  ExternalLink,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -29,7 +30,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { formatTZ } from "@/utils/dateUtils";
-import { openSecureFile } from "@/utils/secureFile";
+import { openSecureFile, getFileExtension } from "@/utils/secureFile";
 import { useSecureHtml } from "@/hooks/useSecureHtml";
 import { useDebounce } from "@/hooks/useDebounce";
 import {
@@ -136,10 +137,38 @@ const ViewComponent = ({ open, onClose, componentData, program }) => {
     return [moduleLabel, programParts.join(" ")].filter(Boolean).join(" — ");
   };
 
-  const handleView = (file) => {
-    //* Open file via a short-lived presigned URL.
-    if (file.url) {
-      openSecureFile(file.url);
+  const getResourceMeta = (file) => {
+    if (file?.type === "link") {
+      try {
+        const normalized = /^https?:\/\//i.test(file.url)
+          ? file.url
+          : `https://${file.url}`;
+        return new URL(normalized).hostname.replace(/^www\./, "");
+      } catch {
+        return t("resourceModule.resources.linkFallback", "External link");
+      }
+    }
+    const ext = getFileExtension(file?.url);
+    return ext ? ext.toUpperCase() : t("resourceModule.resources.fileFallback", "File");
+  };
+
+  const handleView = async (file) => {
+    const rawUrl = file?.url?.trim();
+    if (!rawUrl) return;
+
+    //* External links open directly; uploaded files go through a short-lived presigned URL.
+    if (file.type === "link") {
+      const targetUrl = /^https?:\/\//i.test(rawUrl)
+        ? rawUrl
+        : `https://${rawUrl}`;
+      window.open(targetUrl, "_blank", "noopener,noreferrer");
+      return;
+    }
+
+    try {
+      await openSecureFile(rawUrl);
+    } catch (error) {
+      toast.error(error?.message || t("common.error", "Failed to open file"));
     }
   };
 
@@ -658,31 +687,59 @@ const ViewComponent = ({ open, onClose, componentData, program }) => {
             )}
             {viewData.files && viewData.files.length > 0 && (
               <div>
-                <h3 className="font-medium text-sm text-muted-foreground mb-3">
-                  {t("resourceModule.resources.title")}
-                </h3>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {viewData.files.map((file, index) => (
-                    <div
-                      key={index}
-                      className="flex items-center justify-between gap-2 min-w-0 overflow-hidden hover:bg-muted/50 p-2 rounded-lg transition-colors cursor-pointer"
-                    >
-                      <div className="flex items-center gap-3 min-w-0 overflow-hidden flex-1">
-                        <FileText className="h-8 w-8 text-orange-500 flex-shrink-0" />
-                        <div className="flex-1 min-w-0">
-                          <p className="font-medium text-sm text-gray-700 dark:text-white truncate">
-                            {file.name}
-                          </p>
-                        </div>
-                      </div>
+                <div className="flex items-center gap-2 mb-3">
+                  <h3 className="font-medium text-sm text-muted-foreground">
+                    {t("resourceModule.resources.title")}
+                  </h3>
+                  <span className="px-2 py-0.5 text-xs font-semibold bg-muted text-muted-foreground border border-border/60 rounded-full">
+                    {viewData.files.length}
+                  </span>
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  {viewData.files.map((file, index) => {
+                    const isLink = file.type === "link";
+                    const metaLabel = getResourceMeta(file);
+                    return (
                       <button
-                        className="flex items-center gap-1 flex-shrink-0 text-sm font-semibold text-muted-foreground dark:text-white/70 hover:text-black dark:hover:text-white"
+                        key={file._id || index}
+                        type="button"
                         onClick={() => handleView(file)}
+                        title={file.name || file.url}
+                        className="group flex items-center justify-between gap-3 w-full min-w-0 text-left p-3 rounded-xl border border-border/60 bg-muted/30 hover:bg-muted/60 hover:border-border transition-all cursor-pointer"
                       >
-                        <Eye className="h-4 w-4" />
+                        <div className="flex items-center gap-3 min-w-0 flex-1">
+                          <div
+                            className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 border ${
+                              isLink
+                                ? "bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/20"
+                                : "bg-orange-500/10 text-orange-600 dark:text-orange-400 border-orange-500/20"
+                            }`}
+                          >
+                            {isLink ? (
+                              <Link2 className="h-4 w-4" />
+                            ) : (
+                              <FileText className="h-4 w-4" />
+                            )}
+                          </div>
+                          <div className="flex-1 min-w-0">
+                            <p className="font-medium text-sm text-foreground truncate">
+                              {file.name || file.url}
+                            </p>
+                            <p className="text-xs text-muted-foreground truncate mt-0.5">
+                              {metaLabel}
+                            </p>
+                          </div>
+                        </div>
+                        <span className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0 text-muted-foreground group-hover:text-foreground group-hover:bg-background border border-transparent group-hover:border-border/60 transition-colors">
+                          {isLink ? (
+                            <ExternalLink className="h-4 w-4" />
+                          ) : (
+                            <Eye className="h-4 w-4" />
+                          )}
+                        </span>
                       </button>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               </div>
             )}

@@ -236,3 +236,17 @@ export const adminSwapStudentLocation = async (
     throw error.response?.data || error;
   }
 };
+
+export const getStudentPrograms = async ({ email, userId } = {}) => {
+  try {
+    const response = await axiosInstance.get(`/user/student/programs`, {
+      params: {
+        ...(email && { email }),
+        ...(userId && { user_id: userId }),
+      },
+    });
+    return response.data;
+  } catch (error) {
+    throw error.response?.data || error;
+  }
+};

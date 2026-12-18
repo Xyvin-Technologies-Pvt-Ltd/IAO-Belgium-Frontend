@@ -2,8 +2,8 @@ import { useAuthStore } from "@/store/useAuthStore";
 import { Navigate } from "@tanstack/react-router";
 import { expandPermissions } from "@/utils/permissionUtils";
 
-const ProtectedRoute = ({ children, requiredPermissions = [] }) => {
-  const { profile, isAuthenticated } = useAuthStore();
+const ProtectedRoute = ({ children, requiredPermissions = [], adminOnly = false }) => {
+  const { profile, role, isAuthenticated } = useAuthStore();
 
   // If not authenticated, redirect to login
   if (!isAuthenticated) {
@@ -15,12 +15,14 @@ const ProtectedRoute = ({ children, requiredPermissions = [] }) => {
     profile?.role_access?.permissions || [],
   );
 
-  // Check if user has required permissions
+  // Check if user has required role & permissions
+  const hasRoleAccess = !adminOnly || (role || profile?.role) === "admin";
   const hasAccess =
-    requiredPermissions.length === 0 ||
-    requiredPermissions.some((permission) =>
-      userPermissions.includes(permission),
-    );
+    hasRoleAccess &&
+    (requiredPermissions.length === 0 ||
+      requiredPermissions.some((permission) =>
+        userPermissions.includes(permission),
+      ));
 
   // If no access, show unauthorized page or redirect
   if (!hasAccess) {

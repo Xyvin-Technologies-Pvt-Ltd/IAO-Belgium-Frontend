@@ -382,6 +382,12 @@
         "title": "Benutzerdefinierte Kostenaufstellung erstellen",
         "student": "Student/in auswählen",
         "searchStudent": "Nach einem Studenten / einer Studentin suchen...",
+        "programme": "Programm",
+        "selectProgramme": "Programm / Einschreibung auswählen",
+        "noProgrammeFound": "Keine aktive Einschreibung / kein Programm für diese/n Student/in gefunden.",
+        "glAccount": "Sachkonto (GL)",
+        "selectGlAccount": "Sachkonto auswählen",
+        "glNotMapped": "Nicht zugeordnet",
         "invoiceTitle": "Titel / Beschreibung der Kostenaufstellung",
         "titlePlaceholder": "z. B. Semestergebühr, Stipendienkorrektur",
         "submit": "Benutzerdefinierte Kostenaufstellung erstellen"

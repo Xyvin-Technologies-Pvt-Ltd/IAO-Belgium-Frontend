@@ -9,11 +9,13 @@ import {
   CreditCard,
   FileText,
   BookOpen,
+  AlertCircle,
 } from "lucide-react";
 import { useNavigate } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { useUserPermissions } from "@/hooks/useCanModify";
 import { hasPermission } from "@/utils/permissionUtils";
+import { useAuthStore } from "@/store/useAuthStore";
 
 const REPORT_CARDS = [
   {
@@ -137,14 +139,30 @@ const REPORT_CARDS = [
     path: "/admin/proforma-invoices",
     permissionPath: "/admin/proforma-invoices",
   },
+  {
+    key: "unpaid_modules",
+    titleKey: "finance.reports.unpaidModules.title",
+    descriptionKey: "finance.reports.unpaidModules.description",
+    icon: AlertCircle,
+    iconColor: "#dc2626",
+    bgColor: "rgba(220,38,38,0.08)",
+    accentColor: "#dc2626",
+    path: "/admin/finance-reports/unpaid-modules",
+    permissionPath: "/admin/finance-reports",
+    adminOnly: true,
+  },
 ];
 
 const FinanceManagement = () => {
   const navigate = useNavigate();
   const { t } = useTranslation();
   const userPermissions = useUserPermissions();
-  const visibleCards = REPORT_CARDS.filter((card) =>
-    hasPermission(card.permissionPath, userPermissions),
+  const { role, profile } = useAuthStore();
+  const isAdmin = (role || profile?.role) === "admin";
+  const visibleCards = REPORT_CARDS.filter(
+    (card) =>
+      (!card.adminOnly || isAdmin) &&
+      hasPermission(card.permissionPath, userPermissions),
   );
 
   return (

@@ -16,6 +16,7 @@ import {
   getAdminStudentComponentSlots,
   getAdminChangeLocationQuote,
   adminSwapStudentLocation,
+  getStudentPrograms,
   updateStudent,
 } from "@/api/studentApi";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -266,5 +267,15 @@ export const useAdminSwapStudentLocation = () => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["student-location-changes"] });
     },
+  });
+};
+
+export const useGetStudentPrograms = ({ email, userId } = {}, options = {}) => {
+  return useQuery({
+    queryKey: ["student-programs", email || null, userId || null],
+    queryFn: () => getStudentPrograms({ email, userId }),
+    enabled: Boolean(email || userId),
+    staleTime: 30000,
+    ...options,
   });
 };
