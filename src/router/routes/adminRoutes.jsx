@@ -47,6 +47,7 @@ const CityReports = lazyRouteComponent(() => import("@/pages/admin/finance-manag
 const ProgramReports = lazyRouteComponent(() => import("@/pages/admin/finance-management/ProgramReports"));
 const BatchReports = lazyRouteComponent(() => import("@/pages/admin/finance-management/BatchReports"));
 const ModuleReports = lazyRouteComponent(() => import("@/pages/admin/finance-management/ModuleReports"));
+const UnpaidModulesReport = lazyRouteComponent(() => import("@/pages/admin/finance-management/UnpaidModulesReport"));
 const FinanceManagement = lazyRouteComponent(() => import("@/pages/admin/finance-management"));
 const StudentwiseReport = lazyRouteComponent(() => import("@/pages/admin/finance-management/StudentwiseReport"));
 const TransactionLogs = lazyRouteComponent(() => import("@/pages/admin/finance-management/TransactionLogs"));
@@ -92,10 +93,10 @@ const ProformaInvoiceDetailPage = lazyRouteComponent(() => import("@/pages/admin
 const ProformaInvoicePrintPage = lazyRouteComponent(() => import("@/pages/admin/finance-management/ProformaInvoicePrintPage"));
 const KmoInvoicePrintPage = lazyRouteComponent(() => import("@/pages/admin/finance-management/KmoInvoicePrintPage"));
 
-const withPermissionProtection = (Component, path) => {
+const withPermissionProtection = (Component, path, { adminOnly = false } = {}) => {
   const requiredPermissions = getRequiredPermissions(path);
   return () => (
-    <ProtectedRoute requiredPermissions={requiredPermissions}>
+    <ProtectedRoute requiredPermissions={requiredPermissions} adminOnly={adminOnly}>
       <Component />
     </ProtectedRoute>
   );
@@ -406,6 +407,14 @@ export const adminRoutes = [
     component: withPermissionProtection(
       ModuleReports,
       "/admin/finance-reports",
+    ),
+  },
+  {
+    path: "/admin/finance-reports/unpaid-modules",
+    component: withPermissionProtection(
+      UnpaidModulesReport,
+      "/admin/finance-reports",
+      { adminOnly: true },
     ),
   },
   {

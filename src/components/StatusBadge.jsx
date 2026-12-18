@@ -68,6 +68,8 @@ const statusVariants = {
   // Payment statuses
   paid: "text-green-600 dark:text-green-400",
   unpaid: "text-red-600 dark:text-red-400",
+  partial: "text-amber-600 dark:text-amber-400",
+  rejected_kmo: "text-red-600 dark:text-red-400",
   marked_paid: "text-teal-600 dark:text-teal-400",
   free: "text-blue-600 dark:text-blue-400",
   paid_kmo: "text-green-600 dark:text-green-400",
@@ -183,6 +185,10 @@ const StatusBadge = ({ status }) => {
     displayText = t("common.status.free", "Free");
   } else if (status === "unpaid") {
     displayText = t("common.status.unpaid", "Unpaid");
+  } else if (status === "partial") {
+    displayText = t("common.status.partial", "Partially Paid");
+  } else if (status === "rejected_kmo") {
+    displayText = t("common.status.rejectedKmo", "Rejected (KMO)");
   } else if (status === "marked_paid") {
     displayText = t("common.status.markedPaid", "Marked paid");
   } else if (status === "paid_kmo") {

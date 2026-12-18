@@ -381,6 +381,11 @@
         "title": "Module Reports",
         "description": "Occupancy, training hours and revenue per module"
       },
+      "unpaidModules": {
+        "title": "Unpaid Past Modules",
+        "description": "Students and past modules with outstanding payments",
+        "subtitle": "Past modules ended before the reference date with outstanding payments"
+      },
       "student": {
         "title": "Student Reports",
         "description": "Payment analytics by student",
