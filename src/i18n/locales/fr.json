@@ -384,6 +384,12 @@
         "title": "Créer une note de frais personnalisée",
         "student": "Sélectionner un étudiant",
         "searchStudent": "Rechercher un étudiant...",
+        "programme": "Programme",
+        "selectProgramme": "Sélectionner un programme / une inscription",
+        "noProgrammeFound": "Aucune inscription / programme actif trouvé pour cet étudiant.",
+        "glAccount": "Compte général (GL)",
+        "selectGlAccount": "Sélectionner un compte général",
+        "glNotMapped": "Non mappé",
         "invoiceTitle": "Titre / description de la note de frais",
         "titlePlaceholder": "ex. Frais de semestre, Ajustement de bourse",
         "submit": "Créer une note de frais personnalisée"

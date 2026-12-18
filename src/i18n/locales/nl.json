@@ -385,6 +385,12 @@
         "title": "Aangepaste kostennota aanmaken",
         "student": "Student selecteren",
         "searchStudent": "Zoeken naar een student...",
+        "programme": "Opleiding",
+        "selectProgramme": "Selecteer opleiding / inschrijving",
+        "noProgrammeFound": "Geen actieve inschrijving / opleiding gevonden voor deze student.",
+        "glAccount": "Grootboekrekening (GL)",
+        "selectGlAccount": "Selecteer grootboekrekening",
+        "glNotMapped": "Niet gekoppeld",
         "invoiceTitle": "Titel / omschrijving van de kostennota",
         "titlePlaceholder": "bijv. Semester Fee, Scholarship Adjustment",
         "submit": "Aangepaste kostennota aanmaken"

@@ -390,6 +390,12 @@
         "title": "Create Custom Expense Note",
         "student": "Select Student",
         "searchStudent": "Search for a student...",
+        "programme": "Programme",
+        "selectProgramme": "Select programme / enrolment",
+        "noProgrammeFound": "No active enrolment / programme found for this student.",
+        "glAccount": "GL Account",
+        "selectGlAccount": "Select GL account",
+        "glNotMapped": "Not mapped",
         "invoiceTitle": "Expense Note Title / Description",
         "titlePlaceholder": "e.g., Semester Fee, Scholarship Adjustment",
         "submit": "Create custom expense note"
