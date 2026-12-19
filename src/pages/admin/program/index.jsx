@@ -30,6 +30,13 @@ import ProgramTypeConfigDrawer from "@/components/admin/programs/ProgramTypeConf
 import { useNavigate } from "@tanstack/react-router";
 import ProgramsFilterDrawer from "./ProgramsFilterDrawer";
 import { useCanModify } from "@/hooks/useCanModify";
+import {
+  PROGRAM_MANAGEMENT_FILTERS_KEY,
+  PROGRAM_MANAGEMENT_SEARCH_KEY,
+  buildProgramQueryFilters,
+  loadStoredProgramFilters,
+  loadStoredProgramSearch,
+} from "./programFilterUtils";
 
 const Programs = () => {
   const navigate = useNavigate();
@@ -37,52 +44,48 @@ const Programs = () => {
   const canModify = useCanModify("operations");
   const [page, setPage] = useState(1);
   const [rowsPerPage, setRowsPerPage] = useState(10);
-  const [search, setSearch] = useState("");
+  const [search, setSearch] = useState(loadStoredProgramSearch);
   const [openDelete, setOpenDelete] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedProgram, setSelectedProgram] = useState(null);
   const [deleteId, setDeleteId] = useState(null);
   const [isTypeSettingsOpen, setIsTypeSettingsOpen] = useState(false);
-  const [appliedFilters, setAppliedFilters] = useState({
-    program_type: "all",
-    language: "all",
-    city: "all",
-    country: "all",
-    status: "all",
-    is_online: "all",
-  });
-  const [draftFilters, setDraftFilters] = useState({
-    program_type: "all",
-    language: "all",
-    city: "all",
-    country: "all",
-    status: "all",
-    is_online: "all",
-  });
+  const [appliedFilters, setAppliedFilters] = useState(loadStoredProgramFilters);
+  const [draftFilters, setDraftFilters] = useState(loadStoredProgramFilters);
 
   const debouncedSearch = useDebounce(search, 500);
 
   useEffect(() => {
+    try {
+      sessionStorage.setItem(
+        PROGRAM_MANAGEMENT_FILTERS_KEY,
+        JSON.stringify(appliedFilters),
+      );
+    } catch {
+      // ignore storage errors
+    }
+  }, [appliedFilters]);
+
+  useEffect(() => {
+    try {
+      sessionStorage.setItem(PROGRAM_MANAGEMENT_SEARCH_KEY, search);
+    } catch {
+      // ignore storage errors
+    }
+  }, [search]);
+
+  useEffect(() => {
     setPage(1);
-  }, [debouncedSearch]);
+  }, [debouncedSearch, appliedFilters]);
+
+  const queryFilters = buildProgramQueryFilters(appliedFilters, {
+    search: debouncedSearch,
+  });
 
   const { data, isLoading, error, refetch, isFetching } = useGetPrograms({
     page: page,
     limit: rowsPerPage,
-    ...(debouncedSearch ? { search: debouncedSearch } : {}),
-    ...(appliedFilters.program_type !== "all"
-      ? { program_type: appliedFilters.program_type }
-      : {}),
-    ...(appliedFilters.language !== "all"
-      ? { language: appliedFilters.language }
-      : {}),
-    ...(appliedFilters.city !== "all" ? { city: appliedFilters.city } : {}),
-    ...(appliedFilters.status !== "all"
-      ? { status: appliedFilters.status }
-      : {}),
-    ...(appliedFilters.is_online !== "all"
-      ? { is_online: appliedFilters.is_online }
-      : {}),
+    ...queryFilters,
   });
   const { mutateAsync: deleteProgram, isPending: isDeleting } =
     useDeleteProgram();

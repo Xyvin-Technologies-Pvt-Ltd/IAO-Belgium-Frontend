@@ -8,7 +8,7 @@ import {
 } from "@/components/ui/table/table";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Edit } from "lucide-react";
+import { Archive, Copy, Edit, RotateCcw, Send } from "lucide-react";
 import { useEffect, useState } from "react";
 import TableSkeleton from "@/components/ui/table/TableSkeleton";
 import { Pagination } from "@/components/ui/table/Pagination";
@@ -24,6 +24,7 @@ import {
   usePublishExam,
   useArchiveExam,
   useUnarchiveExam,
+  useCopyExam,
 } from "@/store/useExamStore";
 import { useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
@@ -63,6 +64,7 @@ const Exams = () => {
   const publishExam = usePublishExam();
   const archiveExam = useArchiveExam();
   const unarchiveExam = useUnarchiveExam();
+  const copyExam = useCopyExam();
 
   const exams = data?.data || [];
   const totalRows = data?.total_count || 0;
@@ -105,6 +107,21 @@ const Exams = () => {
       await unarchiveExam.mutateAsync(exam._id);
       refetch();
     } catch (err) {
+      // Error handled by store
+    }
+  };
+
+  const handleCopy = async (exam) => {
+    try {
+      const response = await copyExam.mutateAsync(exam._id);
+      const copiedId = response?.data?._id;
+      if (copiedId) {
+        navigate({
+          to: "/admin/examination/exams/$id",
+          params: { id: copiedId },
+        });
+      }
+    } catch {
       // Error handled by store
     }
   };
@@ -239,10 +256,12 @@ const Exams = () => {
                               },
                               {
                                 label: t("exam.table.publish"),
+                                icon: Send,
                                 onClick: () => handlePublish(i),
                               },
                               {
                                 label: t("exam.table.archive"),
+                                icon: Archive,
                                 onClick: () => handleArchive(i),
                               },
                             ]
@@ -250,6 +269,7 @@ const Exams = () => {
                             ? [
                                 {
                                   label: t("exam.table.archive"),
+                                  icon: Archive,
                                   onClick: () => handleArchive(i),
                                 },
                               ]
@@ -260,10 +280,16 @@ const Exams = () => {
                                       "exam.table.unarchive",
                                       "Unarchive",
                                     ),
+                                    icon: RotateCcw,
                                     onClick: () => handleUnarchive(i),
                                   },
                                 ]
                               : []),
+                        {
+                          label: t("exam.table.copy", "Copy"),
+                          icon: Copy,
+                          onClick: () => handleCopy(i),
+                        },
                       ]}
                     />
                   )}

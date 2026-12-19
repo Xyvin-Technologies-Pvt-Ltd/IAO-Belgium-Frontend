@@ -7,6 +7,7 @@ import {
   publishExam,
   archiveExam,
   unarchiveExam,
+  copyExam,
   getTeacherExams,
   getTeacherPracticalExams,
   getPracticalExamDetail,
@@ -135,6 +136,22 @@ export const useUnarchiveExam = () => {
     },
     onError: (error) => {
       toast.error(error?.message || "Failed to unarchive exam");
+    },
+  });
+};
+
+export const useCopyExam = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (arg) =>
+      typeof arg === "string" ? copyExam(arg) : copyExam(arg.id, arg.data),
+    onSuccess: (response) => {
+      queryClient.invalidateQueries({ queryKey: ["exams"] });
+      queryClient.invalidateQueries({ queryKey: ["exams-dropdown"] });
+      toast.success(response?.message || "Exam copied successfully!");
+    },
+    onError: (error) => {
+      toast.error(error?.message || "Failed to copy exam");
     },
   });
 };

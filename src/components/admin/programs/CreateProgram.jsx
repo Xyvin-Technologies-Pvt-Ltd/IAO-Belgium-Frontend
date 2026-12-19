@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useQuery } from "@tanstack/react-query";
@@ -29,6 +29,7 @@ import {
   PROGRAM_TYPES,
 } from "@/constants/programTypes";
 import { getProgramTypes } from "@/api/programApi";
+import { localizeAndSortCountries } from "@/utils/countryLocalization";
 
 const toId = (value) => {
   if (value == null || value === "") return "";
@@ -44,7 +45,11 @@ const toSelectItem = (value) => {
   const id = toId(value);
   if (!id) return null;
   if (typeof value === "object") {
-    return { _id: id, name: value.name || id };
+    return {
+      _id: id,
+      name: value.name || id,
+      ...(value.code ? { code: value.code } : {}),
+    };
   }
   return { _id: id, name: id };
 };
@@ -58,7 +63,7 @@ const mergeSelectItems = (items, extra) => {
 
 const CreateProgram = ({ open, onClose, programData }) => {
   const navigate = useNavigate();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const isEdit = !!programData;
 
   const [countrySearchTerm, setCountrySearchTerm] = useState("");
@@ -75,12 +80,7 @@ const CreateProgram = ({ open, onClose, programData }) => {
   const programTypes = programTypesResponse?.data || PROGRAM_TYPES;
 
   const { data: countriesData, isLoading: countriesLoading } =
-    useGetAllCountries(
-      {
-        ...(countrySearchTerm && { search: countrySearchTerm }),
-      },
-      { enabled: open },
-    );
+    useGetAllCountries({}, { enabled: open });
 
   const { data: languagesData, isLoading: languagesLoading } =
     useGetAllLanguages(
@@ -214,10 +214,23 @@ const CreateProgram = ({ open, onClose, programData }) => {
     languagesData?.data || [],
     programData?.language,
   );
-  const countryItems = mergeSelectItems(
-    countriesData?.data || [],
+  const countryItems = useMemo(() => {
+    const rawCountries = countriesData?.data || [];
+    const extraId = toId(programData?.city?.country);
+    const matched = extraId
+      ? rawCountries.find((c) => String(c._id) === extraId)
+      : null;
+    const merged = mergeSelectItems(
+      rawCountries,
+      matched || programData?.city?.country,
+    );
+    return localizeAndSortCountries(merged, i18n.language, countrySearchTerm);
+  }, [
+    countriesData?.data,
     programData?.city?.country,
-  );
+    i18n.language,
+    countrySearchTerm,
+  ]);
   const cityItems = mergeSelectItems(
     citiesData?.data || [],
     toId(programData?.city?.country) === watchedCountry
@@ -420,7 +433,10 @@ const CreateProgram = ({ open, onClose, programData }) => {
                 <SearchableSelect
                   label={t("programManagement.modal.countryLabel")}
                   placeholder={t("programManagement.modal.countryPlaceholder")}
-                  searchPlaceholder="Search countries..."
+                  searchPlaceholder={t(
+                    "programManagement.modal.searchCountries",
+                    "Search countries...",
+                  )}
                   items={countryItems}
                   value={watchedCountry || ""}
                   onChange={(value) => {

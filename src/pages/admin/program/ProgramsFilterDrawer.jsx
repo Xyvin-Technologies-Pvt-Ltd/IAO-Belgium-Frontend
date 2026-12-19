@@ -24,6 +24,7 @@ import {
 } from "@/store/useDropdownStore";
 import SearchableSelect from "@/components/ui/forms/SearchableSelect";
 import { PROGRAM_TYPES } from "@/constants/programTypes";
+import { DEFAULT_PROGRAM_FILTERS } from "./programFilterUtils";
 
 const FilterSection = ({ label, children }) => (
   <div className="space-y-2">
@@ -80,14 +81,7 @@ const ProgramsFilterDrawer = ({
   ).length;
 
   const handleClearAll = () => {
-    const resetObj = {
-      program_type: "all",
-      language: "all",
-      city: "all",
-      country: "all",
-      status: "all",
-      is_online: "all",
-    };
+    const resetObj = { ...DEFAULT_PROGRAM_FILTERS };
     setDraftFilters(resetObj);
     setAppliedFilters(resetObj);
     setPage(1);
@@ -102,7 +96,13 @@ const ProgramsFilterDrawer = ({
   const programTypes = PROGRAM_TYPES;
 
   return (
-    <Sheet open={isOpen} onOpenChange={setIsOpen}>
+    <Sheet
+      open={isOpen}
+      onOpenChange={(open) => {
+        if (open) setDraftFilters(appliedFilters);
+        setIsOpen(open);
+      }}
+    >
       <SheetTrigger asChild>
         <Button
           variant={activeFiltersCount > 0 ? "default" : "outline"}
