@@ -44,7 +44,7 @@ import StudentEnrollmentsPanel from "@/components/admin/student/StudentEnrollmen
 import IdCardDocumentTab from "@/components/id-card/IdCardDocumentTab";
 import ProofOfEnrollmentDocumentTab from "@/components/proof-of-enrollment/ProofOfEnrollmentDocumentTab";
 import ConfirmationOfAttendanceDocumentTab from "@/components/confirmation-of-attendance/ConfirmationOfAttendanceDocumentTab";
-import CertificateOfParticipationDocumentTab from "@/components/certificate-of-participation/CertificateOfParticipationDocumentTab";
+// import CertificateOfParticipationDocumentTab from "@/components/certificate-of-participation/CertificateOfParticipationDocumentTab";
 import ModuleReattemptDialog from "@/components/admin/batch/ModuleReattemptDialog";
 import { Button } from "@/components/ui/button";
 
@@ -1231,9 +1231,9 @@ const EnrolledStudentDetails = () => {
           <ConfirmationOfAttendanceDocumentTab
             applicationId={studentData.application_id || id}
           />
-          <CertificateOfParticipationDocumentTab
+          {/* <CertificateOfParticipationDocumentTab
             applicationId={studentData.application_id || id}
-          />
+          /> */}
         </div>
       )}
 
