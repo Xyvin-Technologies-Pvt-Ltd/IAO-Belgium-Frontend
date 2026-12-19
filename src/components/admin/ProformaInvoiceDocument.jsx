@@ -198,6 +198,9 @@ export function ProformaInvoiceDocument({ proforma, previewParty = null }) {
       id="printable-proforma-invoice"
       className="bg-white text-[#1a202c] print:p-0 w-full"
       style={{
+        background: "#ffffff",
+        color: "#1a202c",
+        width: "100%",
         fontFamily: "Arial, Helvetica, sans-serif",
         fontSize: 12,
         lineHeight: 1.45,
@@ -206,32 +209,104 @@ export function ProformaInvoiceDocument({ proforma, previewParty = null }) {
     >
       <InvoicePrintHeader />
 
-      <div className="px-7 pb-3 pt-1">
-        <div className="mb-5 rounded-[12px] px-5 py-4" style={{ background: "#F2F5F9" }}>
-          <div className="flex flex-row justify-between gap-5">
-            <div className="w-1/2 min-w-0">
-              <p className="m-0 mb-2 text-lg font-bold text-black" style={{ fontSize: 18 }}>
+      <div className="px-7 pb-3 pt-1" style={{ padding: "4px 28px 12px 28px" }}>
+        <div
+          className="mb-5 rounded-[12px] px-5 py-4"
+          style={{
+            marginBottom: 20,
+            borderRadius: 12,
+            padding: "16px 20px",
+            background: "#F2F5F9",
+            boxSizing: "border-box",
+          }}
+        >
+          <div
+            className="flex flex-row justify-between gap-5"
+            style={{
+              display: "flex",
+              flexDirection: "row",
+              justifyContent: "space-between",
+              gap: 20,
+            }}
+          >
+            <div className="w-1/2 min-w-0" style={{ width: "50%", minWidth: 0 }}>
+              <p
+                className="m-0 mb-2 text-lg font-bold text-black"
+                style={{
+                  margin: "0 0 8px 0",
+                  fontSize: 18,
+                  fontWeight: 700,
+                  color: "#000000",
+                  lineHeight: 1.3,
+                }}
+              >
                 {t.title}
               </p>
-              <p className="m-0 mb-1 text-[10px] uppercase tracking-wide text-[#6b7280]">{t.issuedBy}</p>
-              <p className="m-0 mb-1 text-[13px] font-bold text-[#0f172a]">
+              <p
+                className="m-0 mb-1 text-[10px] uppercase tracking-wide text-[#6b7280]"
+                style={{
+                  margin: "0 0 4px 0",
+                  fontSize: 10,
+                  textTransform: "uppercase",
+                  letterSpacing: "0.025em",
+                  color: "#6b7280",
+                }}
+              >
+                {t.issuedBy}
+              </p>
+              <p
+                className="m-0 mb-1 text-[13px] font-bold text-[#0f172a]"
+                style={{
+                  margin: "0 0 4px 0",
+                  fontSize: 13,
+                  fontWeight: 700,
+                  color: "#0f172a",
+                }}
+              >
                 The International Academy of Osteopathy
               </p>
-              <p className="m-0 text-[11px] text-[#6b7280] leading-relaxed">
+              <p
+                className="m-0 text-[11px] text-[#6b7280] leading-relaxed"
+                style={{ margin: 0, fontSize: 11, color: "#6b7280", lineHeight: 1.625 }}
+              >
                 IAO VZW, Bollebergen 2B, Bus 15, 9052 Ghent (Zwijnaarde), Belgium
                 <br />
                 info@osteopathy.eu
               </p>
             </div>
-            <div className="w-1/2 text-right min-w-0">
-              <div className="inline-block ml-auto text-left">
-                <div className="flex justify-between gap-4 mb-1.5">
-                  <span className="text-[10px] text-[#6b7280]">{t.proformaNo}</span>
-                  <span className="text-[13px] font-bold text-[#0f172a]">{proforma.proforma_number}</span>
+            <div
+              className="w-1/2 text-right min-w-0"
+              style={{ width: "50%", textAlign: "right", minWidth: 0 }}
+            >
+              <div
+                className="inline-block ml-auto text-left"
+                style={{ display: "inline-block", marginLeft: "auto", textAlign: "left" }}
+              >
+                <div
+                  className="flex justify-between gap-4 mb-1.5"
+                  style={{
+                    display: "flex",
+                    justifyContent: "space-between",
+                    gap: 16,
+                    marginBottom: 6,
+                  }}
+                >
+                  <span style={{ fontSize: 10, color: "#6b7280" }}>{t.proformaNo}</span>
+                  <span style={{ fontSize: 13, fontWeight: 700, color: "#0f172a" }}>
+                    {proforma.proforma_number}
+                  </span>
                 </div>
-                <div className="flex justify-between gap-4 mb-1.5">
-                  <span className="text-[10px] text-[#6b7280]">{t.date}</span>
-                  <span className="text-[12px] text-[#0f172a]">
+                <div
+                  className="flex justify-between gap-4 mb-1.5"
+                  style={{
+                    display: "flex",
+                    justifyContent: "space-between",
+                    gap: 16,
+                    marginBottom: 6,
+                  }}
+                >
+                  <span style={{ fontSize: 10, color: "#6b7280" }}>{t.date}</span>
+                  <span style={{ fontSize: 12, color: "#0f172a" }}>
                     {moment(proforma.createdAt).format("DD MMMM YYYY")}
                   </span>
                 </div>
@@ -240,135 +315,336 @@ export function ProformaInvoiceDocument({ proforma, previewParty = null }) {
           </div>
         </div>
 
-        <div className="grid grid-cols-2 gap-6 mb-6">
-          <div className="min-w-0">
-            <p className="m-0 mb-1 text-[10px] uppercase tracking-wide text-[#6b7280]">{t.lecturer}</p>
-            <p className="m-0 mb-0.5 text-[13px] font-bold text-[#0f172a]">{party.primaryName}</p>
+        <div
+          className="flex gap-6 mb-6"
+          style={{
+            display: "flex",
+            flexDirection: "row",
+            gap: 24,
+            marginBottom: 24,
+            alignItems: "flex-start",
+          }}
+        >
+          <div className="w-1/2 min-w-0" style={{ flex: 1, minWidth: 0 }}>
+            <p
+              className="m-0 mb-1 text-[10px] uppercase tracking-wide text-[#6b7280]"
+              style={{
+                margin: "0 0 4px 0",
+                fontSize: 10,
+                textTransform: "uppercase",
+                letterSpacing: "0.025em",
+                color: "#6b7280",
+              }}
+            >
+              {t.lecturer}
+            </p>
+            <p
+              className="m-0 mb-0.5 text-[13px] font-bold text-[#0f172a]"
+              style={{ margin: "0 0 2px 0", fontSize: 13, fontWeight: 700, color: "#0f172a" }}
+            >
+              {party.primaryName}
+            </p>
             {party.useDifferent && party.contactName && (
-              <p className="m-0 text-[11px] text-[#6b7280]">
-                {t.contact}: <span className="text-[#374151] font-semibold">{party.contactName}</span>
+              <p className="m-0 text-[11px] text-[#6b7280]" style={{ margin: 0, fontSize: 11, color: "#6b7280" }}>
+                {t.contact}:{" "}
+                <span style={{ color: "#374151", fontWeight: 600 }}>{party.contactName}</span>
               </p>
             )}
-            {party.email && <p className="m-0 text-[11px] text-[#6b7280]">{party.email}</p>}
-            <p className="m-0 mt-1 text-[11px] text-[#6b7280] whitespace-pre-line">
+            {party.email && (
+              <p className="m-0 text-[11px] text-[#6b7280]" style={{ margin: 0, fontSize: 11, color: "#6b7280" }}>
+                {party.email}
+              </p>
+            )}
+            <p
+              className="m-0 mt-1 text-[11px] text-[#6b7280] whitespace-pre-line"
+              style={{ margin: "4px 0 0 0", fontSize: 11, color: "#6b7280", whiteSpace: "pre-line" }}
+            >
               {party.address || "—"}
             </p>
-            <p className="m-0 mt-1.5 text-[11px] text-[#6b7280]">
-              {t.role}: <span className="text-[#374151] font-semibold">{roleName}</span>
+            <p
+              className="m-0 mt-1.5 text-[11px] text-[#6b7280]"
+              style={{ margin: "6px 0 0 0", fontSize: 11, color: "#6b7280" }}
+            >
+              {t.role}: <span style={{ color: "#374151", fontWeight: 600 }}>{roleName}</span>
             </p>
             {party.bank && (
-              <p className="m-0 mt-1 text-[11px] text-[#6b7280]">
+              <p
+                className="m-0 mt-1 text-[11px] text-[#6b7280]"
+                style={{ margin: "4px 0 0 0", fontSize: 11, color: "#6b7280" }}
+              >
                 {t.bankAccount}:{" "}
-                <span className="text-[#374151] font-semibold font-mono">{party.bank}</span>
+                <span
+                  style={{
+                    color: "#374151",
+                    fontWeight: 600,
+                    fontFamily: "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace",
+                  }}
+                >
+                  {party.bank}
+                </span>
               </p>
             )}
             {party.additionalInfo1 && (
-              <p className="m-0 mt-1 text-[11px] text-[#6b7280]">
+              <p
+                className="m-0 mt-1 text-[11px] text-[#6b7280]"
+                style={{ margin: "4px 0 0 0", fontSize: 11, color: "#6b7280" }}
+              >
                 {t.additionalInfo1}:{" "}
-                <span className="text-[#374151] font-semibold">{party.additionalInfo1}</span>
+                <span style={{ color: "#374151", fontWeight: 600 }}>{party.additionalInfo1}</span>
               </p>
             )}
             {party.additionalInfo2 && (
-              <p className="m-0 mt-1 text-[11px] text-[#6b7280]">
+              <p
+                className="m-0 mt-1 text-[11px] text-[#6b7280]"
+                style={{ margin: "4px 0 0 0", fontSize: 11, color: "#6b7280" }}
+              >
                 {t.additionalInfo2}:{" "}
-                <span className="text-[#374151] font-semibold">{party.additionalInfo2}</span>
+                <span style={{ color: "#374151", fontWeight: 600 }}>{party.additionalInfo2}</span>
               </p>
             )}
           </div>
-          <div className="min-w-0">
-            <p className="m-0 mb-1 text-[10px] uppercase tracking-wide text-[#6b7280]">{t.program}</p>
-            <p className="m-0 mb-0.5 text-[13px] font-bold text-[#0f172a]">{programLabel}</p>
-            <p className="m-0 text-[11px] text-[#6b7280]">
-              {t.module}: <span className="text-[#374151]">{moduleLabel}</span>
+          <div className="w-1/2 min-w-0" style={{ flex: 1, minWidth: 0 }}>
+            <p
+              className="m-0 mb-1 text-[10px] uppercase tracking-wide text-[#6b7280]"
+              style={{
+                margin: "0 0 4px 0",
+                fontSize: 10,
+                textTransform: "uppercase",
+                letterSpacing: "0.025em",
+                color: "#6b7280",
+              }}
+            >
+              {t.program}
             </p>
-            <p className="m-0 text-[11px] text-[#6b7280]">
+            <p
+              className="m-0 mb-0.5 text-[13px] font-bold text-[#0f172a]"
+              style={{ margin: "0 0 2px 0", fontSize: 13, fontWeight: 700, color: "#0f172a" }}
+            >
+              {programLabel}
+            </p>
+            <p className="m-0 text-[11px] text-[#6b7280]" style={{ margin: 0, fontSize: 11, color: "#6b7280" }}>
+              {t.module}: <span style={{ color: "#374151" }}>{moduleLabel}</span>
+            </p>
+            <p className="m-0 text-[11px] text-[#6b7280]" style={{ margin: 0, fontSize: 11, color: "#6b7280" }}>
               {t.venue}:{" "}
-              <span className="text-[#374151]">{planning.venue || courseMeta.venue || "—"}</span>
+              <span style={{ color: "#374151" }}>{planning.venue || courseMeta.venue || "—"}</span>
             </p>
             {(planning.venue_address || courseMeta.venue_address) && (
-              <p className="m-0 text-[11px] text-[#6b7280]">
+              <p className="m-0 text-[11px] text-[#6b7280]" style={{ margin: 0, fontSize: 11, color: "#6b7280" }}>
                 {planning.venue_address || courseMeta.venue_address}
               </p>
             )}
             {sessionDates.length > 0 && (
-              <p className="m-0 mt-1 text-[11px] text-[#6b7280]">
-                {t.dates}: <span className="text-[#374151]">{sessionDates.join(", ")}</span>
+              <p
+                className="m-0 mt-1 text-[11px] text-[#6b7280]"
+                style={{ margin: "4px 0 0 0", fontSize: 11, color: "#6b7280" }}
+              >
+                {t.dates}: <span style={{ color: "#374151" }}>{sessionDates.join(", ")}</span>
               </p>
             )}
-            <p className="m-0 mt-1 text-[11px] text-[#6b7280]">
+            <p
+              className="m-0 mt-1 text-[11px] text-[#6b7280]"
+              style={{ margin: "4px 0 0 0", fontSize: 11, color: "#6b7280" }}
+            >
               {t.region}:{" "}
-              <span className="text-[#374151]">{proforma.region_snapshot_name || "—"}</span>
+              <span style={{ color: "#374151" }}>{proforma.region_snapshot_name || "—"}</span>
             </p>
           </div>
         </div>
 
-        <div className="mb-5">
-          <div className="flex justify-between items-end mb-1.5">
-            <p className="m-0 text-[13px] font-bold text-[#0f172a]">{t.items}</p>
-            <p className="m-0 text-[10px] uppercase tracking-wide text-[#6b7280]">{t.amount}</p>
+        <div className="mb-5" style={{ marginBottom: 20 }}>
+          <div
+            className="flex justify-between items-end mb-1.5"
+            style={{
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "flex-end",
+              marginBottom: 6,
+            }}
+          >
+            <p className="m-0 text-[13px] font-bold text-[#0f172a]" style={{ margin: 0, fontSize: 13, fontWeight: 700, color: "#0f172a" }}>
+              {t.items}
+            </p>
+            <p
+              className="m-0 text-[10px] uppercase tracking-wide text-[#6b7280]"
+              style={{
+                margin: 0,
+                fontSize: 10,
+                textTransform: "uppercase",
+                letterSpacing: "0.025em",
+                color: "#6b7280",
+              }}
+            >
+              {t.amount}
+            </p>
           </div>
-          <div className="border-t-2 border-[#1a202c]" />
-          <table className="w-full border-collapse">
+          <div className="border-t-2 border-[#1a202c]" style={{ borderTop: "2px solid #1a202c" }} />
+          <table className="w-full border-collapse" style={{ width: "100%", borderCollapse: "collapse" }}>
             <tbody>
               {items.map((item, idx) => (
                 <tr key={item._id || idx}>
-                  <td className="py-2.5 pr-3 align-top">
-                    <p className="m-0 text-[12px] font-semibold text-[#0f172a]">
+                  <td
+                    className="py-2.5 pr-3 align-top"
+                    style={{ padding: "10px 12px 10px 0", verticalAlign: "top" }}
+                  >
+                    <p
+                      className="m-0 text-[12px] font-semibold text-[#0f172a]"
+                      style={{ margin: 0, fontSize: 12, fontWeight: 600, color: "#0f172a" }}
+                    >
                       {localizedItemLabel(item, t)}
                     </p>
-                    <p className="m-0 mt-0.5 text-[12px] text-[#374151]">{itemCalculation(item)}</p>
+                    <p
+                      className="m-0 mt-0.5 text-[12px] text-[#374151]"
+                      style={{ margin: "2px 0 0 0", fontSize: 12, color: "#374151" }}
+                    >
+                      {itemCalculation(item)}
+                    </p>
                     {itemSource(item) ? (
-                      <p className="m-0 mt-0.5 text-[10px] text-[#6b7280]">{itemSource(item)}</p>
+                      <p
+                        className="m-0 mt-0.5 text-[10px] text-[#6b7280]"
+                        style={{ margin: "2px 0 0 0", fontSize: 10, color: "#6b7280" }}
+                      >
+                        {itemSource(item)}
+                      </p>
                     ) : null}
                   </td>
-                  <td className="py-2.5 text-right align-top whitespace-nowrap text-[12px] text-[#374151] font-medium">
+                  <td
+                    className="py-2.5 text-right align-top whitespace-nowrap text-[12px] text-[#374151] font-medium"
+                    style={{
+                      padding: "10px 0",
+                      textAlign: "right",
+                      verticalAlign: "top",
+                      whiteSpace: "nowrap",
+                      fontSize: 12,
+                      color: "#374151",
+                      fontWeight: 500,
+                    }}
+                  >
                     €{Number(item.line_total || 0).toFixed(2)}
                   </td>
                 </tr>
               ))}
             </tbody>
           </table>
-          <div className="border-t border-[#e5e7eb] mt-1" />
+          <div
+            className="border-t border-[#e5e7eb] mt-1"
+            style={{ borderTop: "1px solid #e5e7eb", marginTop: 4 }}
+          />
         </div>
 
-        <div className="flex justify-end mb-7">
+        <div
+          className="flex justify-end mb-7"
+          style={{ display: "flex", justifyContent: "flex-end", marginBottom: 28 }}
+        >
           <div
             className="w-full max-w-[240px] rounded-lg flex justify-between items-center px-4 py-2.5"
-            style={{ background: "#F2F5F9" }}
+            style={{
+              width: "100%",
+              maxWidth: 240,
+              boxSizing: "border-box",
+              borderRadius: 8,
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "center",
+              padding: "10px 16px",
+              background: "#F2F5F9",
+            }}
           >
-            <span className="text-[12px] font-bold text-[#374151]">{t.total}</span>
-            <span className="text-[16px] font-bold text-[#0f172a] whitespace-nowrap">
+            <span style={{ fontSize: 12, fontWeight: 700, color: "#374151" }}>{t.total}</span>
+            <span
+              style={{
+                fontSize: 16,
+                fontWeight: 700,
+                color: "#0f172a",
+                whiteSpace: "nowrap",
+              }}
+            >
               €{Number(proforma.grand_total || 0).toFixed(2)}
             </span>
           </div>
         </div>
 
-        <div className="border-t border-[#e5e7eb] pt-4 mb-4">
-          <p className="m-0 mb-1.5 text-[10px] uppercase tracking-wide text-[#6b7280]">{t.signature}</p>
+        <div
+          className="border-t border-[#e5e7eb] pt-4 mb-4"
+          style={{ borderTop: "1px solid #e5e7eb", paddingTop: 16, marginBottom: 16 }}
+        >
+          <p
+            className="m-0 mb-1.5 text-[10px] uppercase tracking-wide text-[#6b7280]"
+            style={{
+              margin: "0 0 6px 0",
+              fontSize: 10,
+              textTransform: "uppercase",
+              letterSpacing: "0.025em",
+              color: "#6b7280",
+            }}
+          >
+            {t.signature}
+          </p>
           {showSigned ? (
             <div>
               <p
                 className="m-0 text-[14px] italic font-bold text-[#0f172a]"
-                style={{ fontFamily: "Georgia, 'Times New Roman', serif" }}
+                style={{
+                  margin: 0,
+                  fontSize: 14,
+                  fontStyle: "italic",
+                  fontWeight: 700,
+                  color: "#0f172a",
+                  fontFamily: "Georgia, 'Times New Roman', serif",
+                }}
               >
                 {signature.signed_by_name || previewSignedName}
               </p>
               {(signature.bank_account_number || party.bank) && (
-                <p className="m-0 mt-1 text-[11px] font-mono text-[#374151]">
+                <p
+                  className="m-0 mt-1 text-[11px] font-mono text-[#374151]"
+                  style={{
+                    margin: "4px 0 0 0",
+                    fontSize: 11,
+                    fontFamily: "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace",
+                    color: "#374151",
+                  }}
+                >
                   {t.bankAccount}: {signature.bank_account_number || party.bank}
                 </p>
               )}
-              <p className="m-0 mt-1 text-[10px] font-medium text-[#137333] flex items-center gap-1">
-                <CheckCircle className="w-3.5 h-3.5" />
+              <p
+                className="m-0 mt-1 text-[10px] font-medium text-[#137333] flex items-center gap-1"
+                style={{
+                  margin: "4px 0 0 0",
+                  fontSize: 10,
+                  fontWeight: 500,
+                  color: "#137333",
+                  display: "flex",
+                  alignItems: "center",
+                  gap: 4,
+                }}
+              >
+                <CheckCircle size={14} style={{ width: 14, height: 14, flexShrink: 0 }} />
                 {t.signedOn} {moment(signature.signed_at).format("DD MMM YYYY, HH:mm")}
               </p>
             </div>
           ) : (
-            <p className="m-0 text-[11px] italic text-amber-700">{t.signaturePending}</p>
+            <p
+              className="m-0 text-[11px] italic text-amber-700"
+              style={{ margin: 0, fontSize: 11, fontStyle: "italic", color: "#b45309" }}
+            >
+              {t.signaturePending}
+            </p>
           )}
           {approvedForFinance && (
-            <p className="m-0 mt-2 text-[10px] text-[#6b7280] flex items-center gap-1.5">
-              <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
+            <p
+              className="m-0 mt-2 text-[10px] text-[#6b7280] flex items-center gap-1.5"
+              style={{
+                margin: "8px 0 0 0",
+                fontSize: 10,
+                color: "#6b7280",
+                display: "flex",
+                alignItems: "center",
+                gap: 6,
+              }}
+            >
+              <ShieldCheck size={14} style={{ width: 14, height: 14, color: "#059669", flexShrink: 0 }} />
               {t.approvedForFinance}
               {proforma.updatedAt ? ` · ${moment(proforma.updatedAt).format("DD MMM YYYY")}` : ""}
             </p>
@@ -475,6 +751,40 @@ function addCanvasPagesToPdf(pdf, canvas, sourceEl, marginMm = 8) {
 /** A4 width at 96dpi — keep PDF scale independent of dialog/viewport width. */
 const A4_CAPTURE_WIDTH_PX = 794;
 
+/** Inline same-origin <link rel="stylesheet"> rules into the html2canvas clone
+ *  so production CSS bundles apply synchronously before capture. */
+function inlineStylesheetsInClone(clonedDoc) {
+  let cssText = "";
+  const inlinedHrefs = new Set();
+
+  for (const sheet of Array.from(document.styleSheets)) {
+    const owner = sheet.ownerNode;
+    if (!owner || owner.tagName !== "LINK") continue;
+    try {
+      const rules = sheet.cssRules;
+      if (!rules) continue;
+      for (const rule of Array.from(rules)) {
+        cssText += `${rule.cssText}\n`;
+      }
+      if (owner.href) inlinedHrefs.add(owner.href);
+    } catch {
+      // Cross-origin stylesheet (e.g., Google Fonts) cannot be read; ignore safely.
+    }
+  }
+  if (!cssText) return;
+
+  clonedDoc.querySelectorAll('link[rel="stylesheet"]').forEach((link) => {
+    if (inlinedHrefs.has(link.href)) {
+      link.remove();
+    }
+  });
+
+  const styleEl = clonedDoc.createElement("style");
+  styleEl.setAttribute("data-proforma-pdf-css", "true");
+  styleEl.textContent = cssText;
+  clonedDoc.head?.appendChild(styleEl);
+}
+
 /**
  * Render the on-page invoice (#printable-proforma-invoice) to an A4 jsPDF doc
  * at a fixed layout width. Uses html2canvas-pro (oklch/Tailwind v4 safe).
@@ -509,6 +819,10 @@ async function renderProformaInvoicePdf() {
   document.body.appendChild(host);
 
   try {
+    if (document.fonts?.ready) {
+      await document.fonts.ready;
+    }
+
     const imgs = Array.from(clone.querySelectorAll("img"));
     await Promise.all(
       imgs.map((img) =>
@@ -531,6 +845,9 @@ async function renderProformaInvoicePdf() {
       windowWidth: A4_CAPTURE_WIDTH_PX,
       scrollX: 0,
       scrollY: 0,
+      onclone: (clonedDoc) => {
+        inlineStylesheetsInClone(clonedDoc);
+      },
     });
 
     const pdf = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
