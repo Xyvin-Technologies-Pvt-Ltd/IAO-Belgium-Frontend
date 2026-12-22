@@ -92,6 +92,8 @@ const ProformaSettingsConfig = lazyRouteComponent(() => import("@/components/adm
 const ProformaInvoiceDetailPage = lazyRouteComponent(() => import("@/pages/admin/finance-management/ProformaInvoiceDetailPage"));
 const ProformaInvoicePrintPage = lazyRouteComponent(() => import("@/pages/admin/finance-management/ProformaInvoicePrintPage"));
 const KmoInvoicePrintPage = lazyRouteComponent(() => import("@/pages/admin/finance-management/KmoInvoicePrintPage"));
+const BulkCreditNotes = lazyRouteComponent(() => import("@/pages/admin/finance-management/BulkCreditNotes"));
+const OfficialDocuments = lazyRouteComponent(() => import("@/pages/admin/finance-management/OfficialDocuments"));
 
 const withPermissionProtection = (Component, path, { adminOnly = false } = {}) => {
   const requiredPermissions = getRequiredPermissions(path);
@@ -422,6 +424,22 @@ export const adminRoutes = [
     component: withPermissionProtection(
       TransactionLogs,
       "/admin/finance-reports",
+    ),
+  },
+  {
+    path: "/admin/finance-reports/bulk-credit-notes",
+    component: withPermissionProtection(
+      BulkCreditNotes,
+      "/admin/finance-reports",
+      { adminOnly: true },
+    ),
+  },
+  {
+    path: "/admin/official-documents",
+    component: withPermissionProtection(
+      OfficialDocuments,
+      "/admin/finance-reports",
+      { adminOnly: true },
     ),
   },
   {
