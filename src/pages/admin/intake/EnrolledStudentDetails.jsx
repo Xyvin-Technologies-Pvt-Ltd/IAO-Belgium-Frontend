@@ -1,5 +1,14 @@
 import EditStudentDialog from "@/components/admin/student/EditStudentDialog";
-import { Pencil, Download } from "lucide-react";
+import { Pencil, Download, FileMinus, MoreVertical, Eye } from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import CreateCreditNoteDialog from "@/pages/admin/finance-management/components/CreateCreditNoteDialog";
+import CreditNoteDetailsDialog from "@/pages/admin/finance-management/components/CreditNoteDetailsDialog";
+import StudentCreditNoteDocumentsTab from "./StudentCreditNoteDocumentsTab";
 import UserCard from "@/components/admin/UserCard";
 import StudentCompaniesCard from "@/components/admin/student/StudentCompaniesCard";
 import { useCanModify } from "@/hooks/useCanModify";
@@ -44,7 +53,7 @@ import StudentEnrollmentsPanel from "@/components/admin/student/StudentEnrollmen
 import IdCardDocumentTab from "@/components/id-card/IdCardDocumentTab";
 import ProofOfEnrollmentDocumentTab from "@/components/proof-of-enrollment/ProofOfEnrollmentDocumentTab";
 import ConfirmationOfAttendanceDocumentTab from "@/components/confirmation-of-attendance/ConfirmationOfAttendanceDocumentTab";
-import CertificateOfParticipationDocumentTab from "@/components/certificate-of-participation/CertificateOfParticipationDocumentTab";
+// import CertificateOfParticipationDocumentTab from "@/components/certificate-of-participation/CertificateOfParticipationDocumentTab";
 import ModuleReattemptDialog from "@/components/admin/batch/ModuleReattemptDialog";
 import { Button } from "@/components/ui/button";
 
@@ -88,6 +97,8 @@ const EnrolledStudentDetails = () => {
   const [activeTab, setActiveTab] = useState("progress");
   const [filter, setFilter] = useState({ year: 1 });
   const [reattemptModule, setReattemptModule] = useState(null);
+  const [creditNoteInvoiceId, setCreditNoteInvoiceId] = useState(null);
+  const [selectedCreditNote, setSelectedCreditNote] = useState(null);
   const [paymentsPage, setPaymentsPage] = useState(1);
   const [paymentsRowsPerPage, setPaymentsRowsPerPage] = useState(10);
   const [transactionsPage, setTransactionsPage] = useState(1);
@@ -520,6 +531,18 @@ const EnrolledStudentDetails = () => {
               "Notes & Attachments",
             )}
           </button>
+          <button
+            onClick={() => setActiveTab("credit_note_documents")}
+            className={`py-2 px-1 border-b-2 font-medium text-sm transition-colors cursor-pointer ${activeTab === "credit_note_documents"
+              ? "border-[#ff8904] text-[#ff8904]"
+              : "border-transparent text-gray-500 dark:text-white/70 hover:text-gray-700 dark:hover:text-white hover:border-gray-300 dark:hover:border-white/30"
+              }`}
+          >
+            {t(
+              "studentManagement.tabs.creditNoteDocuments",
+              "Credit Note Documents",
+            )}
+          </button>
         </nav>
       </div>
 
@@ -910,7 +933,7 @@ const EnrolledStudentDetails = () => {
                       {t("studentManagement.table.status", "Status")}
                     </TableHead>
                     <TableHead>{t("common.date", "Date")}</TableHead>
-                    <TableHead>{t("common.actions", "Actions")}</TableHead>
+                    <TableHead className="text-right w-[90px]">{t("common.actions", "Actions")}</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -938,30 +961,78 @@ const EnrolledStudentDetails = () => {
                           {formatBillingMethod(item)}
                         </TableCell>
                         <TableCell>
-                          <StatusBadge status={item.display_status} />
+                          <div className="flex flex-col items-start gap-1">
+                            <StatusBadge status={item.display_status} />
+                            {item.doc_type === "invoice" &&
+                              item.status === "paid" &&
+                              item.has_credit_note &&
+                              Number(item.credited_amount || 0) > 0 && (
+                                <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold bg-amber-100 text-amber-800 dark:bg-amber-950/50 dark:text-amber-300 border border-amber-200">
+                                  Partially credited ({item.currency || "EUR"}{" "}
+                                  {Number(item.credited_amount).toFixed(2)})
+                                </span>
+                              )}
+                          </div>
                         </TableCell>
                         <TableCell>
                           {moment(item.sort_date || item.createdAt).format(
                             "DD-MM-YYYY",
                           )}
                         </TableCell>
-                        <TableCell>
-                          {canViewDocument(item) ? (
-                            <button
-                              type="button"
-                              onClick={() => handleDownloadDocument(item)}
-                              className="inline-flex items-center gap-1 text-sm font-medium text-blue-600 hover:text-blue-800 transition-colors cursor-pointer"
-                              title={t("studentManagement.details.downloadInvoice")}
-                            >
-                              <Download size={14} />
-                              {item.doc_type === "credit_note"
-                                ? t(
-                                  "studentManagement.details.viewCreditNote",
-                                  "View credit note",
-                                )
-                                : t("studentManagement.details.viewInvoice")}
-                            </button>
-                          ) : null}
+                        <TableCell className="text-right">
+                          {(() => {
+                            const canView = canViewDocument(item);
+                            const isCn = item.doc_type === "credit_note";
+                            const canCreateCn =
+                              item.doc_type === "invoice" &&
+                              item.status === "paid" &&
+                              !item.has_credit_note;
+                            if (!canView && !canCreateCn && !isCn) return null;
+                            return (
+                              <DropdownMenu>
+                                <DropdownMenuTrigger asChild>
+                                  <button
+                                    type="button"
+                                    className="p-1.5 rounded-md text-sidebar-foreground/70 hover:bg-muted transition-colors cursor-pointer"
+                                    aria-label={t("common.actions", "Actions")}
+                                  >
+                                    <MoreVertical size={16} />
+                                  </button>
+                                </DropdownMenuTrigger>
+                                <DropdownMenuContent align="end">
+                                  {isCn && (
+                                    <DropdownMenuItem
+                                      onClick={() => setSelectedCreditNote(item)}
+                                      className="cursor-pointer"
+                                    >
+                                      <Eye size={14} className="mr-2 text-sidebar-foreground/70" />
+                                      {t("creditNote.viewDetails", "View details")}
+                                    </DropdownMenuItem>
+                                  )}
+                                  {canView && (
+                                    <DropdownMenuItem
+                                      onClick={() => handleDownloadDocument(item)}
+                                      className="cursor-pointer"
+                                    >
+                                      <Download size={14} className="mr-2 text-blue-600" />
+                                      {isCn
+                                        ? t("studentManagement.details.viewCreditNote", "View credit note")
+                                        : t("studentManagement.details.viewInvoice", "View expense note")}
+                                    </DropdownMenuItem>
+                                  )}
+                                  {canCreateCn && (
+                                    <DropdownMenuItem
+                                      onClick={() => setCreditNoteInvoiceId(item._id)}
+                                      className="cursor-pointer"
+                                    >
+                                      <FileMinus size={14} className="mr-2 text-amber-600" />
+                                      {t("creditNote.createTitle", "Create Credit Note")}
+                                    </DropdownMenuItem>
+                                  )}
+                                </DropdownMenuContent>
+                              </DropdownMenu>
+                            );
+                          })()}
                         </TableCell>
                       </TableRow>
                     ))
@@ -1231,9 +1302,9 @@ const EnrolledStudentDetails = () => {
           <ConfirmationOfAttendanceDocumentTab
             applicationId={studentData.application_id || id}
           />
-          <CertificateOfParticipationDocumentTab
+          {/* <CertificateOfParticipationDocumentTab
             applicationId={studentData.application_id || id}
-          />
+          /> */}
         </div>
       )}
 
@@ -1243,6 +1314,23 @@ const EnrolledStudentDetails = () => {
           attachments={studentData.attachments || []}
         />
       )}
+
+      {activeTab === "credit_note_documents" && (
+        <StudentCreditNoteDocumentsTab userId={studentData._id} />
+      )}
+
+      <CreateCreditNoteDialog
+        open={Boolean(creditNoteInvoiceId)}
+        onOpenChange={(open) => !open && setCreditNoteInvoiceId(null)}
+        invoiceId={creditNoteInvoiceId}
+        onSuccess={() => refetchInvoices()}
+      />
+
+      <CreditNoteDetailsDialog
+        open={Boolean(selectedCreditNote)}
+        onClose={() => setSelectedCreditNote(null)}
+        creditNote={selectedCreditNote}
+      />
 
       {isEditModalOpen && (
         <div className="fixed inset-0 flex items-center justify-center bg-black/50 z-50 p-4">

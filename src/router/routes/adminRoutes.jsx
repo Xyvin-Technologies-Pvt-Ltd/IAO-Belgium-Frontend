@@ -41,7 +41,7 @@ const StudentIdAdminPage = lazyRouteComponent(() => import("@/pages/admin/studen
 const TeacherIdAdminPage = lazyRouteComponent(() => import("@/pages/admin/teacher-id"));
 const ProofOfEnrollmentAdminPage = lazyRouteComponent(() => import("@/pages/admin/proof-of-enrollment"));
 const ConfirmationOfAttendanceAdminPage = lazyRouteComponent(() => import("@/pages/admin/confirmation-of-attendance"));
-const CertificateOfParticipationAdminPage = lazyRouteComponent(() => import("@/pages/admin/certificate-of-participation"));
+// const CertificateOfParticipationAdminPage = lazyRouteComponent(() => import("@/pages/admin/certificate-of-participation"));
 const AllReports = lazyRouteComponent(() => import("@/pages/admin/finance-management/AllReports"));
 const CityReports = lazyRouteComponent(() => import("@/pages/admin/finance-management/CityReports"));
 const ProgramReports = lazyRouteComponent(() => import("@/pages/admin/finance-management/ProgramReports"));
@@ -92,6 +92,8 @@ const ProformaSettingsConfig = lazyRouteComponent(() => import("@/components/adm
 const ProformaInvoiceDetailPage = lazyRouteComponent(() => import("@/pages/admin/finance-management/ProformaInvoiceDetailPage"));
 const ProformaInvoicePrintPage = lazyRouteComponent(() => import("@/pages/admin/finance-management/ProformaInvoicePrintPage"));
 const KmoInvoicePrintPage = lazyRouteComponent(() => import("@/pages/admin/finance-management/KmoInvoicePrintPage"));
+const BulkCreditNotes = lazyRouteComponent(() => import("@/pages/admin/finance-management/BulkCreditNotes"));
+const OfficialDocuments = lazyRouteComponent(() => import("@/pages/admin/finance-management/OfficialDocuments"));
 
 const withPermissionProtection = (Component, path, { adminOnly = false } = {}) => {
   const requiredPermissions = getRequiredPermissions(path);
@@ -283,13 +285,13 @@ export const adminRoutes = [
       "/admin/confirmation-of-attendance",
     ),
   },
-  {
-    path: "/admin/certificate-of-participation",
-    component: withPermissionProtection(
-      CertificateOfParticipationAdminPage,
-      "/admin/certificate-of-participation",
-    ),
-  },
+  // {
+  //   path: "/admin/certificate-of-participation",
+  //   component: withPermissionProtection(
+  //     CertificateOfParticipationAdminPage,
+  //     "/admin/certificate-of-participation",
+  //   ),
+  // },
   {
     path: "/admin/teacher-id",
     component: withPermissionProtection(TeacherIdAdminPage, "/admin/teacher-id"),
@@ -422,6 +424,22 @@ export const adminRoutes = [
     component: withPermissionProtection(
       TransactionLogs,
       "/admin/finance-reports",
+    ),
+  },
+  {
+    path: "/admin/finance-reports/bulk-credit-notes",
+    component: withPermissionProtection(
+      BulkCreditNotes,
+      "/admin/finance-reports",
+      { adminOnly: true },
+    ),
+  },
+  {
+    path: "/admin/official-documents",
+    component: withPermissionProtection(
+      OfficialDocuments,
+      "/admin/finance-reports",
+      { adminOnly: true },
     ),
   },
   {
