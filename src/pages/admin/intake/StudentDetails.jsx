@@ -9,6 +9,7 @@ import {
 import CreateCreditNoteDialog from "@/pages/admin/finance-management/components/CreateCreditNoteDialog";
 import CreditNoteDetailsDialog from "@/pages/admin/finance-management/components/CreditNoteDetailsDialog";
 import StudentCreditNoteDocumentsTab from "./StudentCreditNoteDocumentsTab";
+// import StudentPriceAdjustmentsTab from "./StudentPriceAdjustmentsTab";
 import UserCard from "@/components/admin/UserCard";
 import StudentCompaniesCard from "@/components/admin/student/StudentCompaniesCard";
 import { useCanModify } from "@/hooks/useCanModify";
@@ -447,108 +448,86 @@ const StudentDetails = () => {
         currentApplicationId={studentData?.application_id || id}
       />
 
-      <div className="border-b border-gray-200 dark:border-white/20">
-        <nav className="-mb-px flex space-x-8">
-          <button
-            onClick={() => setActiveTab("progress")}
-            className={`py-2 px-1 border-b-2 font-medium text-sm transition-colors cursor-pointer ${activeTab === "progress"
+      {(() => {
+        const financeSubTabs = [
+          { key: "payments", label: t("studentManagement.tabs.payments", "Payments") },
+          { key: "transactions", label: t("studentManagement.tabs.transactions", "Transactions") },
+          { key: "receipts", label: t("studentManagement.tabs.receipts", "Receipts") },
+          // { key: "price_adjustments", label: t("studentManagement.tabs.priceAdjustments", "Pricing Adjustments") },
+        ];
+        const documentSubTabs = [
+          { key: "documents", label: t("studentManagement.tabs.officialDocuments", "Official") },
+          { key: "attachments", label: t("studentManagement.tabs.notesAndAttachments", "Notes & Attachments") },
+          { key: "credit_note_documents", label: t("studentManagement.tabs.creditNoteDocuments", "Credit Note Docs") },
+        ];
+        const isFinanceActive = financeSubTabs.some((tab) => tab.key === activeTab);
+        const isDocumentsActive = documentSubTabs.some((tab) => tab.key === activeTab);
+        const tabBtnClass = (active) =>
+          `py-2.5 px-1 border-b-2 font-medium text-sm whitespace-nowrap transition-colors cursor-pointer ${
+            active
               ? "border-[#ff8904] text-[#ff8904]"
               : "border-transparent text-gray-500 dark:text-white/70 hover:text-gray-700 dark:hover:text-white hover:border-gray-300 dark:hover:border-white/30"
-              }`}
-          >
-            {t("studentManagement.tabs.progress", "Academic Progress")}
-          </button>
-          <button
-            onClick={() => setActiveTab("exams")}
-            className={`py-2 px-1 border-b-2 font-medium text-sm transition-colors cursor-pointer ${activeTab === "exams"
+          }`;
+        const pillClass = (active) =>
+          `py-1.5 px-1 border-b-2 text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
+            active
               ? "border-[#ff8904] text-[#ff8904]"
-              : "border-transparent text-gray-500 dark:text-white/70 hover:text-gray-700 dark:hover:text-white hover:border-gray-300 dark:hover:border-white/30"
-              }`}
-          >
-            {t("studentManagement.tabs.exams", "Exams")}
-          </button>
-          {studentData.program_type === "Manual Therapie" && (
-            <button
-              onClick={() => setActiveTab("general")}
-              className={`py-2 px-1 border-b-2 font-medium text-sm transition-colors cursor-pointer ${activeTab === "general"
-                ? "border-[#ff8904] text-[#ff8904]"
-                : "border-transparent text-gray-500 dark:text-white/70 hover:text-gray-700 dark:hover:text-white hover:border-gray-300 dark:hover:border-white/30"
-                }`}
-            >
-              {t("studentManagement.tabs.general", "Module Selection")}
-            </button>
-          )}
-          <button
-            onClick={() => setActiveTab("payments")}
-            className={`py-2 px-1 border-b-2 font-medium text-sm transition-colors cursor-pointer ${activeTab === "payments"
-              ? "border-[#ff8904] text-[#ff8904]"
-              : "border-transparent text-gray-500 dark:text-white/70 hover:text-gray-700 dark:hover:text-white hover:border-gray-300 dark:hover:border-white/30"
-              }`}
-          >
-            {t("studentManagement.tabs.payments", "Payments")}
-          </button>
-          <button
-            onClick={() => setActiveTab("transactions")}
-            className={`py-2 px-1 border-b-2 font-medium text-sm transition-colors cursor-pointer ${activeTab === "transactions"
-              ? "border-[#ff8904] text-[#ff8904]"
-              : "border-transparent text-gray-500 dark:text-white/70 hover:text-gray-700 dark:hover:text-white hover:border-gray-300 dark:hover:border-white/30"
-              }`}
-          >
-            {t("studentManagement.tabs.transactions", "Transactions")}
-          </button>
-          <button
-            onClick={() => setActiveTab("receipts")}
-            className={`py-2 px-1 border-b-2 font-medium text-sm transition-colors cursor-pointer ${activeTab === "receipts"
-              ? "border-[#ff8904] text-[#ff8904]"
-              : "border-transparent text-gray-500 dark:text-white/70 hover:text-gray-700 dark:hover:text-white hover:border-gray-300 dark:hover:border-white/30"
-              }`}
-          >
-            {t("studentManagement.tabs.receipts", "Receipts")}
-          </button>
-          <button
-            onClick={() => setActiveTab("thesis")}
-            className={`py-2 px-1 border-b-2 font-medium text-sm transition-colors cursor-pointer ${activeTab === "thesis"
-              ? "border-[#ff8904] text-[#ff8904]"
-              : "border-transparent text-gray-500 dark:text-white/70 hover:text-gray-700 dark:hover:text-white hover:border-gray-300 dark:hover:border-white/30"
-              }`}
-          >
-            {t("studentManagement.tabs.thesis", "Thesis")}
-          </button>
-          <button
-            onClick={() => setActiveTab("documents")}
-            className={`py-2 px-1 border-b-2 font-medium text-sm transition-colors cursor-pointer ${activeTab === "documents"
-              ? "border-[#ff8904] text-[#ff8904]"
-              : "border-transparent text-gray-500 dark:text-white/70 hover:text-gray-700 dark:hover:text-white hover:border-gray-300 dark:hover:border-white/30"
-              }`}
-          >
-            {t("studentManagement.tabs.documents", "Documents")}
-          </button>
-          <button
-            onClick={() => setActiveTab("attachments")}
-            className={`py-2 px-1 border-b-2 font-medium text-sm transition-colors cursor-pointer ${activeTab === "attachments"
-              ? "border-[#ff8904] text-[#ff8904]"
-              : "border-transparent text-gray-500 dark:text-white/70 hover:text-gray-700 dark:hover:text-white hover:border-gray-300 dark:hover:border-white/30"
-              }`}
-          >
-            {t(
-              "studentManagement.tabs.notesAndAttachments",
-              "Notes & Attachments",
+              : "border-transparent text-gray-400 dark:text-white/50 hover:text-gray-600 dark:hover:text-white hover:border-gray-200"
+          }`;
+
+        return (
+          <div className="space-y-3">
+            <div className="border-b border-gray-200 dark:border-white/20">
+              <nav className="-mb-px flex gap-6 overflow-x-auto">
+                <button onClick={() => setActiveTab("progress")} className={tabBtnClass(activeTab === "progress")}>
+                  {t("studentManagement.tabs.progressShort", "Progress")}
+                </button>
+                <button onClick={() => setActiveTab("exams")} className={tabBtnClass(activeTab === "exams")}>
+                  {t("studentManagement.tabs.exams", "Exams")}
+                </button>
+                {studentData.program_type === "Manual Therapie" && (
+                  <button onClick={() => setActiveTab("general")} className={tabBtnClass(activeTab === "general")}>
+                    {t("studentManagement.tabs.modulesShort", "Modules")}
+                  </button>
+                )}
+                <button onClick={() => setActiveTab("thesis")} className={tabBtnClass(activeTab === "thesis")}>
+                  {t("studentManagement.tabs.thesis", "Thesis")}
+                </button>
+                <button onClick={() => setActiveTab("payments")} className={tabBtnClass(isFinanceActive)}>
+                  {t("studentManagement.tabs.finance", "Finance")}
+                </button>
+                <button onClick={() => setActiveTab("documents")} className={tabBtnClass(isDocumentsActive)}>
+                  {t("studentManagement.tabs.documents", "Documents")}
+                </button>
+              </nav>
+            </div>
+
+            {isFinanceActive && (
+              <div className="border-b border-gray-150 dark:border-white/10">
+                <nav className="-mb-px flex space-x-6 overflow-x-auto">
+                  {financeSubTabs.map((sub) => (
+                    <button key={sub.key} onClick={() => setActiveTab(sub.key)} className={pillClass(activeTab === sub.key)}>
+                      {sub.label}
+                    </button>
+                  ))}
+                </nav>
+              </div>
             )}
-          </button>
-          <button
-            onClick={() => setActiveTab("credit_note_documents")}
-            className={`py-2 px-1 border-b-2 font-medium text-sm transition-colors cursor-pointer ${activeTab === "credit_note_documents"
-              ? "border-[#ff8904] text-[#ff8904]"
-              : "border-transparent text-gray-500 dark:text-white/70 hover:text-gray-700 dark:hover:text-white hover:border-gray-300 dark:hover:border-white/30"
-              }`}
-          >
-            {t(
-              "studentManagement.tabs.creditNoteDocuments",
-              "Credit Note Documents",
+
+            {isDocumentsActive && (
+              <div className="border-b border-gray-150 dark:border-white/10">
+                <nav className="-mb-px flex space-x-6 overflow-x-auto">
+                  {documentSubTabs.map((sub) => (
+                    <button key={sub.key} onClick={() => setActiveTab(sub.key)} className={pillClass(activeTab === sub.key)}>
+                      {sub.label}
+                    </button>
+                  ))}
+                </nav>
+              </div>
             )}
-          </button>
-        </nav>
-      </div>
+          </div>
+        );
+      })()}
 
       {activeTab === "progress" && (
         <div className="space-y-6">
@@ -593,6 +572,7 @@ const StudentDetails = () => {
                   studentId={studentData?._id}
                   totalYears={totalYears}
                   currentYear={studentData?.current_year || filter?.year || 1}
+                  selectedYear={filter.year}
                   durationUnit={studentData?.duration_unit || "years"}
                   onReattempt={setReattemptModule}
                   onDone={() => {
@@ -1322,6 +1302,15 @@ const StudentDetails = () => {
       {activeTab === "credit_note_documents" && (
         <StudentCreditNoteDocumentsTab userId={studentData._id} />
       )}
+
+      {/* Temporarily disabled — individual module pricing
+      {activeTab === "price_adjustments" && (
+        <StudentPriceAdjustmentsTab
+          applicationId={studentData.application_id || id}
+          durationUnit={getDurationUnitLabel(studentData?.duration_unit, t)}
+        />
+      )}
+      */}
 
       <CreateCreditNoteDialog
         open={Boolean(creditNoteInvoiceId)}

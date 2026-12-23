@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Plus, RotateCcw, Trash2, BadgeCheck } from "lucide-react";
+import { Plus, RotateCcw, Trash2, BadgeCheck /* , Tag */ } from "lucide-react";
+// import { useStudentPriceAdjustments } from "@/store/usePriceAdjustmentStore";
+// import PriceAdjustmentDialog from "@/pages/admin/intake/PriceAdjustmentDialog";
 import {
   Table,
   TableBody,
@@ -46,6 +48,7 @@ const AssignedModulesSection = ({
   studentId,
   totalYears = 1,
   currentYear = 1,
+  selectedYear = null,
   durationUnit = "years",
   onReattempt,
   onDone,
@@ -54,6 +57,29 @@ const AssignedModulesSection = ({
   const [assignOpen, setAssignOpen] = useState(false);
   const [markPaidModule, setMarkPaidModule] = useState(null);
   const [removeModule, setRemoveModule] = useState(null);
+  // Temporarily disabled — individual module pricing
+  // const [adjustModule, setAdjustModule] = useState(null);
+  // const [adjustYearOpen, setAdjustYearOpen] = useState(false);
+
+  // const activeYear = selectedYear ?? currentYear ?? 1;
+  // const { data: adjustmentsRes } = useStudentPriceAdjustments(applicationId);
+  // const activeAdjustments = (adjustmentsRes?.data || []).filter((a) => a.is_active);
+  // const yearAdjustment = activeAdjustments.find(
+  //   (a) => a.scope === "year" && Number(a.year) === Number(activeYear),
+  // );
+  // const getModuleAdjustment = (m) =>
+  //   activeAdjustments.find(
+  //     (a) =>
+  //       a.scope === "module" &&
+  //       ((a.component?._id || a.component) === m._id ||
+  //         (m.system_id && a.component_system_id === m.system_id)),
+  //   ) || yearAdjustment;
+  // const formatAdjBadge = (adj) => {
+  //   if (!adj) return null;
+  //   if (adj.adjustment_type === "percentage_off") return `-${adj.value}%`;
+  //   if (adj.adjustment_type === "fixed_off") return `-€${Number(adj.value).toFixed(2)}`;
+  //   return `€${Number(adj.value).toFixed(2)}`;
+  // };
 
   const auditLine = (module) => {
     const meta = module.override_meta || {};
@@ -101,6 +127,15 @@ const AssignedModulesSection = ({
     const role = m.year_completion_role || "required";
     const actions = [];
 
+    // Temporarily disabled — individual module pricing
+    // if (m.payment_status !== "paid" && role !== "excluded") {
+    //   actions.push({
+    //     label: t("priceAdjustment.adjustPrice", "Adjust price"),
+    //     icon: Tag,
+    //     onClick: () => setAdjustModule(m),
+    //   });
+    // }
+
     if (m.can_mark_paid) {
       actions.push({
         label: t("studentManagement.moduleOverride.markPaid", "Mark as paid"),
@@ -140,18 +175,41 @@ const AssignedModulesSection = ({
   return (
     <div className="col-span-12">
       <div className="mb-4 flex items-center justify-between gap-3">
-        <h3 className="font-semibold">
-          {t("studentManagement.details.assignedModules", "Assigned Modules")}
-        </h3>
-        <Button
-          size="sm"
-          className="gap-1.5"
-          onClick={() => setAssignOpen(true)}
-          disabled={!applicationId}
-        >
-          <Plus className="h-3.5 w-3.5" />
-          {t("studentManagement.moduleOverride.assign", "Assign module")}
-        </Button>
+        <div className="flex items-center gap-2">
+          <h3 className="font-semibold">
+            {t("studentManagement.details.assignedModules", "Assigned Modules")}
+          </h3>
+          {/* Temporarily disabled — individual module pricing
+          {yearAdjustment && (
+            <span className="inline-flex items-center rounded px-2 py-0.5 text-[11px] font-medium bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-600/20 dark:bg-emerald-950/40 dark:text-emerald-300">
+              {getDurationUnitLabel(durationUnit, t)} {activeYear}: {formatAdjBadge(yearAdjustment)}
+            </span>
+          )}
+          */}
+        </div>
+        <div className="flex items-center gap-2">
+          {/* Temporarily disabled — individual module pricing
+          <Button
+            size="sm"
+            variant="secondary"
+            className="gap-1.5"
+            onClick={() => setAdjustYearOpen(true)}
+            disabled={!applicationId}
+          >
+            <Tag className="h-3.5 w-3.5" />
+            {t("priceAdjustment.adjustYear", "Adjust year pricing")}
+          </Button>
+          */}
+          <Button
+            size="sm"
+            className="gap-1.5"
+            onClick={() => setAssignOpen(true)}
+            disabled={!applicationId}
+          >
+            <Plus className="h-3.5 w-3.5" />
+            {t("studentManagement.moduleOverride.assign", "Assign module")}
+          </Button>
+        </div>
       </div>
 
       <Table>
@@ -241,6 +299,17 @@ const AssignedModulesSection = ({
                             )}
                           </span>
                         )}
+                        {/* Temporarily disabled — individual module pricing
+                        {m.payment_status !== "paid" && role !== "excluded" && (() => {
+                          const adj = getModuleAdjustment(m);
+                          if (!adj) return null;
+                          return (
+                            <span className="inline-flex items-center rounded px-1.5 py-0.5 text-[10px] font-medium bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-600/20 dark:bg-emerald-950/40 dark:text-emerald-300">
+                              {formatAdjBadge(adj)}
+                            </span>
+                          );
+                        })()}
+                        */}
                       </div>
                       {audit ? (
                         <span className="truncate text-xs text-muted-foreground">
@@ -304,6 +373,27 @@ const AssignedModulesSection = ({
         module={removeModule}
         onDone={onDone}
       />
+      {/* Temporarily disabled — individual module pricing
+      <PriceAdjustmentDialog
+        open={!!adjustModule}
+        onOpenChange={(open) => !open && setAdjustModule(null)}
+        applicationId={applicationId}
+        scope="module"
+        module={adjustModule}
+        year={activeYear}
+        durationUnit={getDurationUnitLabel(durationUnit, t)}
+        onDone={onDone}
+      />
+      <PriceAdjustmentDialog
+        open={adjustYearOpen}
+        onOpenChange={setAdjustYearOpen}
+        applicationId={applicationId}
+        scope="year"
+        year={activeYear}
+        durationUnit={getDurationUnitLabel(durationUnit, t)}
+        onDone={onDone}
+      />
+      */}
     </div>
   );
 };
