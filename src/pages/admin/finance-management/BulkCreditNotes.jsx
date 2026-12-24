@@ -22,7 +22,7 @@ import {
   useCreateBulkCreditNotes,
   useEligibleInvoicesForBulk,
 } from "@/store/useCreditNoteStore";
-import { useOfficialDocumentsPicker } from "@/store/useOfficialDocumentStore";
+import OfficialDocumentSelect from "./components/OfficialDocumentSelect";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -92,7 +92,6 @@ const BulkCreditNotes = () => {
     { type: "module", program },
     { enabled: Boolean(program) },
   );
-  const { data: pickerRes } = useOfficialDocumentsPicker(true);
 
   const programItems = useMemo(() => {
     const list = programsRes?.data || [];
@@ -104,7 +103,6 @@ const BulkCreditNotes = () => {
   const intakes = intakesRes?.data || [];
   const batches = batchesRes?.data || [];
   const components = componentsRes?.data || [];
-  const activeDocs = pickerRes?.data || [];
 
   useEffect(() => {
     setPage(1);
@@ -429,29 +427,17 @@ const BulkCreditNotes = () => {
             )}
           </div>
 
-          <div className="space-y-2">
-            <Label className="text-sm font-medium flex items-center gap-1">
-              <Lock size={12} /> Official Document (Optional)
-            </Label>
-            <Select
-              value={referenceDocument || "none"}
-              onValueChange={(value) =>
-                setReferenceDocument(value === "none" ? "" : value)
-              }
-            >
-              <SelectTrigger className="w-full">
-                <SelectValue placeholder="None" />
-              </SelectTrigger>
-              <SelectContent position="popper">
-                <SelectItem value="none">None</SelectItem>
-                {activeDocs.map((doc) => (
-                  <SelectItem key={doc._id} value={String(doc._id)}>
-                    {doc.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
+          <OfficialDocumentSelect
+            label={
+              <span className="inline-flex items-center gap-1">
+                <Lock size={12} /> Official Document (Optional)
+              </span>
+            }
+            value={referenceDocument || "none"}
+            onChange={(value) =>
+              setReferenceDocument(value === "none" ? "" : value)
+            }
+          />
         </div>
 
         <div className="space-y-2">

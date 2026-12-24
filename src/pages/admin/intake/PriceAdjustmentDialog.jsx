@@ -6,7 +6,7 @@ import {
   useCreatePriceAdjustment,
   useUpdatePriceAdjustment,
 } from "@/store/usePriceAdjustmentStore";
-import { useOfficialDocumentsPicker } from "@/store/useOfficialDocumentStore";
+import OfficialDocumentSelect from "@/pages/admin/finance-management/components/OfficialDocumentSelect";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -37,10 +37,8 @@ const PriceAdjustmentDialog = ({
   const [attachments, setAttachments] = useState([]);
   const [submitting, setSubmitting] = useState(false);
 
-  const { data: pickerRes } = useOfficialDocumentsPicker(open);
   const createMutation = useCreatePriceAdjustment();
   const updateMutation = useUpdatePriceAdjustment();
-  const activeDocs = pickerRes?.data || [];
 
   useEffect(() => {
     if (!open) return;
@@ -297,25 +295,13 @@ const PriceAdjustmentDialog = ({
               />
             </div>
 
-            <div>
-              <Label className="text-sm font-medium">Official Document</Label>
-              <Select
-                value={referenceDocument}
-                onValueChange={setReferenceDocument}
-              >
-                <SelectTrigger className="mt-1 w-full">
-                  <SelectValue placeholder="None" />
-                </SelectTrigger>
-                <SelectContent position="popper">
-                  <SelectItem value="none">None</SelectItem>
-                  {activeDocs.map((doc) => (
-                    <SelectItem key={doc._id} value={doc._id}>
-                      {doc.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
+            <OfficialDocumentSelect
+              label="Official Document"
+              value={referenceDocument}
+              onChange={setReferenceDocument}
+              enabled={open}
+              selectedItem={editing?.reference_document || null}
+            />
 
             <div className="space-y-2">
               <div className="flex items-center justify-between">

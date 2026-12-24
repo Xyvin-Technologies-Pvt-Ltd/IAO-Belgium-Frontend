@@ -7,7 +7,7 @@ import {
   useCreateCreditNote,
   useCreditNotePreview,
 } from "@/store/useCreditNoteStore";
-import { useOfficialDocumentsPicker } from "@/store/useOfficialDocumentStore";
+import OfficialDocumentSelect from "./OfficialDocumentSelect";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -34,11 +34,9 @@ const CreateCreditNoteDialog = ({ open, onOpenChange, invoiceId, onSuccess }) =>
     invoiceId,
     open,
   );
-  const { data: pickerRes } = useOfficialDocumentsPicker(open);
   const createMutation = useCreateCreditNote();
 
   const preview = previewRes?.data;
-  const activeDocs = pickerRes?.data || [];
   const creditableBase = Number(preview?.creditable_base || 0);
   const currency = preview?.invoice?.currency || "EUR";
 
@@ -294,25 +292,12 @@ const CreateCreditNoteDialog = ({ open, onOpenChange, invoiceId, onSuccess }) =>
                 />
               </div>
 
-              <div>
-                <Label className="text-sm font-medium">Official Document</Label>
-                <Select
-                  value={referenceDocument}
-                  onValueChange={setReferenceDocument}
-                >
-                  <SelectTrigger className="mt-1 w-full">
-                    <SelectValue placeholder="None" />
-                  </SelectTrigger>
-                  <SelectContent position="popper">
-                    <SelectItem value="none">None</SelectItem>
-                    {activeDocs.map((doc) => (
-                      <SelectItem key={doc._id} value={doc._id}>
-                        {doc.name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
+              <OfficialDocumentSelect
+                label="Official Document"
+                value={referenceDocument}
+                onChange={setReferenceDocument}
+                enabled={open}
+              />
 
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
