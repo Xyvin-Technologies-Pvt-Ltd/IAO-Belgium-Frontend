@@ -26,6 +26,8 @@ import {
   exportAdminExamResults,
   getAdminPracticalExamResults,
   exportAdminPracticalExamResults,
+  getAdminLegacyPracticalResults,
+  exportAdminLegacyPracticalResults,
   getStudentPracticalDetailAdmin,
   setStudentPracticalScoreAdmin,
 } from "@/api/examApi";
@@ -341,6 +343,16 @@ export const useGetAdminPracticalExamResults = (params, options = {}) => {
   });
 };
 
+export const useGetAdminLegacyPracticalResults = (params, options = {}) => {
+  return useQuery({
+    queryKey: ["admin-legacy-practical-results", params],
+    queryFn: () => getAdminLegacyPracticalResults(params),
+    staleTime: 30000,
+    placeholderData: (previousData) => previousData,
+    ...options,
+  });
+};
+
 export const useGetStudentPracticalDetailAdmin = (plannedId, applicationId, options = {}) => {
   return useQuery({
     queryKey: ["admin-practical-student-detail", plannedId, applicationId],
@@ -375,4 +387,9 @@ export const useSetStudentPracticalScoreAdmin = () => {
   });
 };
 
-export { getAdminExamResults, exportAdminExamResults, exportAdminPracticalExamResults };
+export {
+  getAdminExamResults,
+  exportAdminExamResults,
+  exportAdminPracticalExamResults,
+  exportAdminLegacyPracticalResults,
+};

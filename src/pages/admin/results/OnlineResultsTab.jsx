@@ -19,6 +19,7 @@ import { useDebounce } from "@/hooks/useDebounce";
 import { useGetAdminExamResults, exportAdminExamResults } from "@/store/useExamStore";
 import ResultsFilterDrawer from "./ResultsFilterDrawer";
 import AssignResitDialog from "./AssignResitDialog";
+import AnswerSheetModal from "@/components/teacher/exam/AnswerSheetModal";
 import StatusBadge from "@/components/StatusBadge";
 import ErrorMessage from "@/components/common/ErrorMessage";
 import { toast } from "sonner";
@@ -34,6 +35,7 @@ const OnlineResultsTab = () => {
   const debouncedSearch = useDebounce(search, 500);
   const [selected, setSelected] = useState({});
   const [assignOpen, setAssignOpen] = useState(false);
+  const [selectedAttemptId, setSelectedAttemptId] = useState(null);
 
   const [appliedFilters, setAppliedFilters] = useState({
     program: "all",
@@ -246,10 +248,10 @@ const OnlineResultsTab = () => {
         </TableHeader>
         <TableBody className={isFetching ? "opacity-50 pointer-events-none" : ""}>
           {resultsLoading ? (
-            <TableSkeleton rows={rowsPerPage} columns={11} />
+            <TableSkeleton rows={rowsPerPage} columns={12} />
           ) : error ? (
             <TableRow>
-              <TableCell colSpan={11} className="text-center p-8">
+              <TableCell colSpan={12} className="text-center p-8">
                 <ErrorMessage
                   message={error?.message || t("resultsManagement.messages.loadFailed")}
                   onRetry={refetch}
@@ -259,7 +261,11 @@ const OnlineResultsTab = () => {
             </TableRow>
           ) : results?.length > 0 ? (
             results.map((row) => (
-              <TableRow key={row._id} className="hover:bg-muted/50">
+              <TableRow
+                key={row._id}
+                className="hover:bg-muted/50 cursor-pointer"
+                onClick={() => setSelectedAttemptId(row._id)}
+              >
                 <TableCell onClick={(e) => e.stopPropagation()}>
                   <Checkbox
                     checked={!!selected[row._id]}
@@ -316,7 +322,7 @@ const OnlineResultsTab = () => {
             ))
           ) : (
             <TableRow>
-              <TableCell colSpan={11} className="text-center py-8 text-gray-400">
+              <TableCell colSpan={12} className="text-center py-8 text-gray-400">
                 {t("resultsManagement.table.noResults")}
               </TableCell>
             </TableRow>
@@ -337,6 +343,11 @@ const OnlineResultsTab = () => {
         parentExamId={selectedExamIds[0]}
         applicationIds={selectedList.map((s) => s.applicationId)}
         onAssigned={() => setSelected({})}
+      />
+      <AnswerSheetModal
+        open={!!selectedAttemptId}
+        attemptId={selectedAttemptId}
+        onClose={() => setSelectedAttemptId(null)}
       />
     </div>
   );

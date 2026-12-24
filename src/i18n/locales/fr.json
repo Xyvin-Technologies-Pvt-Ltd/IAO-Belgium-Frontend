@@ -2594,7 +2594,8 @@
       "edit": "Modifier",
       "publish": "Publier",
       "archive": "Archiver",
-      "noExams": "Aucun examen trouvé"
+      "noExams": "Aucun examen trouvé",
+      "previousYearExamResults": "Résultats d'examens de l'année précédente"
     },
     "starting": "Démarrage...",
     "ending": "Fin en cours...",
@@ -2940,6 +2941,17 @@
   },
   "resultsManagement": {
     "title": "Résultats des examens",
+    "tabs": {
+      "online": "Examens en ligne",
+      "practical": "Examens pratiques",
+      "previous": "Résultats d'examens précédents"
+    },
+    "detail": {
+      "strengths": "Points forts",
+      "areasForImprovement": "Axes d'amélioration",
+      "feedup": "Feedup",
+      "opmerkingen": "Notes internes (Opmerkingen)"
+    },
     "subtitle": "Suivre, surveiller et exporter les résultats des étudiants",
     "exportBtn": "Exporter les résultats",
     "searchPlaceholder": "Rechercher un étudiant...",
@@ -2956,6 +2968,8 @@
       "batchSearchPlaceholder": "Rechercher des groupes...",
       "academic": "Année académique",
       "academicPlaceholder": "Toutes les années académiques",
+      "allAttempts": "Toutes les tentatives",
+      "allStatuses": "Tous les statuts",
       "exam": "Examen",
       "examPlaceholder": "Tous les examens",
       "clearBtn": "Tout effacer",
@@ -2968,6 +2982,10 @@
       "batch": "Groupe",
       "academic": "Année académique",
       "exam": "Examen",
+      "topic": "Sujet",
+      "attempt": "Tentative",
+      "examiners": "Examinateur(s)",
+      "grade": "Note",
       "score": "Score",
       "status": "Statut",
       "date": "Soumis le",

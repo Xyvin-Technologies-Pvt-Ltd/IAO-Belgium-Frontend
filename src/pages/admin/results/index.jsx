@@ -2,26 +2,30 @@ import { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import OnlineResultsTab from "./OnlineResultsTab";
 import PracticalResultsTab from "./PracticalResultsTab";
+import PreviousResultsTab from "./PreviousResultsTab";
+
+const VALID_TABS = new Set(["online", "practical", "previous"]);
 
 const Results = () => {
   const { t } = useTranslation();
-  
+
   // Use state to track the active tab, defaulting to "online"
   const [activeTab, setActiveTab] = useState(() => {
-    // Read from URL query param if present
     const params = new URLSearchParams(window.location.search);
-    return params.get("tab") === "practical" ? "practical" : "online";
+    const tab = params.get("tab");
+    return VALID_TABS.has(tab) ? tab : "online";
   });
 
   // Keep URL in sync with active tab
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
-    if (activeTab === "practical") {
-      params.set("tab", "practical");
-    } else {
+    if (activeTab === "online") {
       params.delete("tab");
+    } else {
+      params.set("tab", activeTab);
     }
-    const newRelativePathQuery = window.location.pathname + (params.toString() ? "?" + params.toString() : "");
+    const newRelativePathQuery =
+      window.location.pathname + (params.toString() ? "?" + params.toString() : "");
     window.history.replaceState(null, "", newRelativePathQuery);
   }, [activeTab]);
 
@@ -35,7 +39,7 @@ const Results = () => {
       </div>
 
       {/* Tabs list */}
-      <div className="border-b border-gray-200 dark:border-gray-700 flex gap-6">
+      <div className="border-b border-gray-200 dark:border-gray-700 flex gap-6 overflow-x-auto">
         {[
           {
             key: "online",
@@ -45,11 +49,15 @@ const Results = () => {
             key: "practical",
             label: t("resultsManagement.tabs.practical", "Practical Exams"),
           },
+          {
+            key: "previous",
+            label: t("resultsManagement.tabs.previous", "Previous Exam Results"),
+          },
         ].map((tab) => (
           <button
             key={tab.key}
             onClick={() => setActiveTab(tab.key)}
-            className={`py-2 px-1 border-b-2 font-medium text-sm transition-colors ${
+            className={`py-2 px-1 border-b-2 font-medium text-sm whitespace-nowrap transition-colors ${
               activeTab === tab.key
                 ? "border-[#ff8904] text-[#ff8904]"
                 : "border-transparent text-gray-500 dark:text-white/70 hover:text-gray-700 dark:hover:text-white hover:border-gray-300 dark:hover:border-white/30"
@@ -64,8 +72,10 @@ const Results = () => {
       <div>
         {activeTab === "online" ? (
           <OnlineResultsTab />
-        ) : (
+        ) : activeTab === "practical" ? (
           <PracticalResultsTab />
+        ) : (
+          <PreviousResultsTab />
         )}
       </div>
     </div>
