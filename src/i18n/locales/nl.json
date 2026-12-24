@@ -2630,7 +2630,8 @@
       "edit": "Bewerken",
       "publish": "Publiceren",
       "archive": "Archiveren",
-      "noExams": "Geen examens gevonden"
+      "noExams": "Geen examens gevonden",
+      "previousYearExamResults": "Examenresultaten vorig jaar"
     },
     "starting": "Bezig met starten...",
     "ending": "Bezig met beëindigen...",
@@ -2976,6 +2977,17 @@
   },
   "resultsManagement": {
     "title": "Examenresultaten",
+    "tabs": {
+      "online": "Online examens",
+      "practical": "Praktijkexamens",
+      "previous": "Vorige examenresultaten"
+    },
+    "detail": {
+      "strengths": "Sterke punten",
+      "areasForImprovement": "Verbeterpunten",
+      "feedup": "Feedup",
+      "opmerkingen": "Interne notities (Opmerkingen)"
+    },
     "subtitle": "Studentprestaties volgen, monitoren en exporteren",
     "exportBtn": "Resultaten exporteren",
     "searchPlaceholder": "Student zoeken...",
@@ -2992,6 +3004,8 @@
       "batchSearchPlaceholder": "Groepen zoeken...",
       "academic": "Academisch jaar",
       "academicPlaceholder": "Alle academische jaren",
+      "allAttempts": "Alle pogingen",
+      "allStatuses": "Alle statussen",
       "exam": "Examen",
       "examPlaceholder": "Alle examens",
       "clearBtn": "Alles wissen",
@@ -3004,6 +3018,10 @@
       "batch": "Groep",
       "academic": "Academisch jaar",
       "exam": "Examen",
+      "topic": "Onderwerp",
+      "attempt": "Poging",
+      "examiners": "Examinator(en)",
+      "grade": "Cijfer",
       "score": "Score",
       "status": "Status",
       "date": "Ingediend op",

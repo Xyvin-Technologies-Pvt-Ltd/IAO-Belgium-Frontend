@@ -2613,7 +2613,8 @@
       "edit": "Bearbeiten",
       "publish": "Veröffentlichen",
       "archive": "Archivieren",
-      "noExams": "Keine Prüfungen gefunden"
+      "noExams": "Keine Prüfungen gefunden",
+      "previousYearExamResults": "Prüfungsergebnisse des Vorjahres"
     },
     "starting": "Startet...",
     "ending": "Beendet...",
@@ -2959,6 +2960,17 @@
   },
   "resultsManagement": {
     "title": "Prüfungsergebnisse",
+    "tabs": {
+      "online": "Online-Prüfungen",
+      "practical": "Praktische Prüfungen",
+      "previous": "Frühere Prüfungsergebnisse"
+    },
+    "detail": {
+      "strengths": "Stärken",
+      "areasForImprovement": "Verbesserungsbereiche",
+      "feedup": "Feedup",
+      "opmerkingen": "Interne Notizen (Opmerkingen)"
+    },
     "subtitle": "Studierendenleistungen verfolgen, überwachen und exportieren",
     "exportBtn": "Ergebnisse exportieren",
     "searchPlaceholder": "Student/in suchen...",
@@ -2975,6 +2987,8 @@
       "batchSearchPlaceholder": "Gruppen suchen...",
       "academic": "Akademisches Jahr",
       "academicPlaceholder": "Alle akademischen Jahre",
+      "allAttempts": "Alle Versuche",
+      "allStatuses": "Alle Status",
       "exam": "Prüfung",
       "examPlaceholder": "Alle Prüfungen",
       "clearBtn": "Alle löschen",
@@ -2987,6 +3001,10 @@
       "batch": "Gruppe",
       "academic": "Akademisches Jahr",
       "exam": "Prüfung",
+      "topic": "Thema",
+      "attempt": "Versuch",
+      "examiners": "Prüfer",
+      "grade": "Note",
       "score": "Punktzahl",
       "status": "Status",
       "date": "Eingereicht am",

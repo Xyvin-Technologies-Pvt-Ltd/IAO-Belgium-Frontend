@@ -3730,7 +3730,8 @@
       "copy": "Copy",
       "publish": "Publish",
       "archive": "Archive",
-      "noExams": "No exams found"
+      "noExams": "No exams found",
+      "previousYearExamResults": "Previous Year Exam Results"
     },
     "starting": "Starting...",
     "ending": "Ending...",
@@ -4082,6 +4083,17 @@
   },
   "resultsManagement": {
     "title": "Exam Results",
+    "tabs": {
+      "online": "Online Exams",
+      "practical": "Practical Exams",
+      "previous": "Previous Exam Results"
+    },
+    "detail": {
+      "strengths": "Strengths",
+      "areasForImprovement": "Areas for Improvement",
+      "feedup": "Feedup",
+      "opmerkingen": "Internal Notes (Opmerkingen)"
+    },
     "subtitle": "Track, monitor, and export student performance results",
     "exportBtn": "Export Results",
     "searchPlaceholder": "Search student...",
@@ -4098,6 +4110,8 @@
       "batchSearchPlaceholder": "Search groups...",
       "academic": "Academic Year",
       "academicPlaceholder": "All Academic Years",
+      "allAttempts": "All Attempts",
+      "allStatuses": "All Statuses",
       "exam": "Exam",
       "examPlaceholder": "All Exams",
       "clearBtn": "Clear All",
@@ -4110,6 +4124,10 @@
       "batch": "Group",
       "academic": "Academic Year",
       "exam": "Exam",
+      "topic": "Topic",
+      "attempt": "Attempt",
+      "examiners": "Examiner(s)",
+      "grade": "Grade",
       "score": "Score",
       "status": "Status",
       "date": "Submitted Date",

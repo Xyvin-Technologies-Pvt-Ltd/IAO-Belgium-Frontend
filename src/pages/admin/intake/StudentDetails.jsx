@@ -17,6 +17,8 @@ import StudentAttendanceTable from "@/components/admin/StudentAttendanceTable";
 import ModuleSelectionCard from "@/components/admin/manual-therapy/ModuleSelectionCard";
 import PreMigrationHistory from "@/components/admin/student/PreMigrationHistory";
 import AssignedModulesSection from "@/components/admin/student/AssignedModulesSection";
+import PreviousExamResultsSection from "@/components/admin/student/PreviousExamResultsSection";
+import AnswerSheetModal from "@/components/teacher/exam/AnswerSheetModal";
 import { useMigratedYearHistory } from "@/store/useArchiveStore";
 import { ErrorMessage, LoadingState } from "@/components/common";
 import { useBreadcrumb } from "@/context/BreadCrumbContext";
@@ -32,7 +34,7 @@ import {
 } from "@/store/useStudentStore";
 import { resolvePreviousEducationLabel } from "@/utils/previousEducation";
 import { getInvoiceHtml, getInvoicePrintHtml } from "@/api/paymentApi";
-import { useParams } from "@tanstack/react-router";
+import { useParams, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { formatTZ } from "@/utils/dateUtils";
@@ -91,10 +93,12 @@ const getDurationUnitLabel = (durationUnit, t) => {
 const StudentDetails = () => {
   const { t, i18n } = useTranslation();
   const params = useParams({ strict: false });
+  const navigate = useNavigate();
   const id = params.id;
   const { updateBreadcrumbs } = useBreadcrumb();
 
   const [activeTab, setActiveTab] = useState("progress");
+  const [selectedAttemptId, setSelectedAttemptId] = useState(null);
   const [filter, setFilter] = useState({ year: 1 });
   const [reattemptModule, setReattemptModule] = useState(null);
   const [creditNoteInvoiceId, setCreditNoteInvoiceId] = useState(null);
@@ -428,6 +432,7 @@ const StudentDetails = () => {
 
   const modules = studentData?.assigned_modules || [];
   const exams = examsResponse?.data?.exams || [];
+  const previousExamResults = examsResponse?.data?.previous_exam_results || [];
   const apps = studentData?.assigned_apps || [];
   const invoices = invoicesResponse?.data || [];
   const invoicesTotal = invoicesResponse?.total_count || 0;
@@ -805,8 +810,31 @@ const StudentDetails = () => {
               </TableHeader>
               <TableBody>
                 {exams.length > 0 ? (
-                  exams.map((exam) => (
-                    <TableRow key={String(exam._id)}>
+                  exams.map((exam) => {
+                    const isPracticalClickable =
+                      exam.type === "practical" && Boolean(exam.planned_practical_exam_id);
+                    const isAttemptClickable =
+                      exam.type !== "practical" && Boolean(exam.attempt_id);
+                    const isClickable = isPracticalClickable || isAttemptClickable;
+
+                    return (
+                    <TableRow
+                      key={String(exam._id)}
+                      className={isClickable ? "hover:bg-muted/50 cursor-pointer" : ""}
+                      onClick={() => {
+                        if (isPracticalClickable) {
+                          navigate({
+                            to: "/admin/results/practical/$plannedId/student/$applicationId",
+                            params: {
+                              plannedId: exam.planned_practical_exam_id,
+                              applicationId,
+                            },
+                          });
+                        } else if (isAttemptClickable) {
+                          setSelectedAttemptId(exam.attempt_id);
+                        }
+                      }}
+                    >
                       <TableCell>{exam.exam_name}</TableCell>
                       <TableCell className="capitalize">
                         {exam.type || "-"}
@@ -861,7 +889,8 @@ const StudentDetails = () => {
                             : "—"}
                       </TableCell>
                     </TableRow>
-                  ))
+                    );
+                  })
                 ) : (
                   <TableRow>
                     <TableCell
@@ -878,6 +907,26 @@ const StudentDetails = () => {
               </TableBody>
             </Table>
           )}
+          {!isExamsLoading && !isExamsFetching && (
+            <PreviousExamResultsSection
+              results={previousExamResults}
+              student={
+                studentData
+                  ? {
+                      first_name: studentData.first_name,
+                      last_name: studentData.last_name,
+                      email: studentData.email,
+                      uid: studentData.uid,
+                    }
+                  : null
+              }
+            />
+          )}
+          <AnswerSheetModal
+            open={!!selectedAttemptId}
+            attemptId={selectedAttemptId}
+            onClose={() => setSelectedAttemptId(null)}
+          />
         </div>
       )}
 
