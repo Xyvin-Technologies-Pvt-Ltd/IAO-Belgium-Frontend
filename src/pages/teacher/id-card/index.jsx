@@ -257,7 +257,7 @@ const TeacherIdCardPage = () => {
             <DialogHeader>
               <DialogTitle>Coming soon</DialogTitle>
               <DialogDescription>
-                Adding your ID card to a digital wallet is not available yet.
+                Adding your ID card to Apple Wallet is not available yet.
                 Please check back later.
               </DialogDescription>
             </DialogHeader>
