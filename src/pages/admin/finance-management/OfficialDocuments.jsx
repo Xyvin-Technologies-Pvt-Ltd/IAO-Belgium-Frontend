@@ -197,7 +197,7 @@ const OfficialDocuments = () => {
       <div className="space-y-4">
         <div className="flex items-center gap-2">
           <Input
-            placeholder={t("common.search", "Search by name or description...")}
+            placeholder={t("common.search", "Search by UID, name or description...")}
             className="max-w-xs"
             value={search}
             onChange={(e) => {
@@ -226,6 +226,7 @@ const OfficialDocuments = () => {
         <Table>
           <TableHeader>
             <TableRow>
+              <TableHead className="whitespace-nowrap">{t("common.uid", "UID")}</TableHead>
               <TableHead>{t("common.name", "Name")}</TableHead>
               <TableHead>{t("common.description", "Description")}</TableHead>
               <TableHead>{t("creditNote.createdBy", "Created By")}</TableHead>
@@ -238,10 +239,10 @@ const OfficialDocuments = () => {
             className={isFetching ? "opacity-50 pointer-events-none" : ""}
           >
             {isLoading ? (
-              <TableSkeleton rows={rowsPerPage} columns={6} />
+              <TableSkeleton rows={rowsPerPage} columns={7} />
             ) : error ? (
               <TableRow>
-                <TableCell colSpan={6} className="text-center p-8">
+                <TableCell colSpan={7} className="text-center p-8">
                   <ErrorMessage
                     message={error?.message || "Failed to load documents"}
                     onRetry={refetch}
@@ -257,6 +258,9 @@ const OfficialDocuments = () => {
                   : "-";
                 return (
                   <TableRow key={doc._id}>
+                    <TableCell className="font-mono text-sm whitespace-nowrap text-muted-foreground">
+                      {doc.uid || "-"}
+                    </TableCell>
                     <TableCell className="max-w-[240px]">
                       <div className="flex items-center gap-2 font-medium min-w-0">
                         <FileText size={15} className="text-sidebar-foreground/60 shrink-0" />
@@ -316,7 +320,7 @@ const OfficialDocuments = () => {
               })
             ) : (
               <TableRow>
-                <TableCell colSpan={6} className="text-center">
+                <TableCell colSpan={7} className="text-center">
                   No official documents found.
                 </TableCell>
               </TableRow>

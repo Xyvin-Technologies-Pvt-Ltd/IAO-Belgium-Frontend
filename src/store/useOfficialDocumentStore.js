@@ -16,11 +16,13 @@ export const useOfficialDocuments = (params) => {
   });
 };
 
-export const useOfficialDocumentsPicker = (enabled = true) => {
+export const useOfficialDocumentsPicker = (enabled = true, search = "") => {
   return useQuery({
-    queryKey: ["officialDocumentsPicker"],
-    queryFn: () => getOfficialDocumentsPicker(),
+    queryKey: ["officialDocumentsPicker", search],
+    queryFn: () =>
+      getOfficialDocumentsPicker(search ? { search } : undefined),
     enabled,
+    placeholderData: (prev) => prev,
   });
 };
 

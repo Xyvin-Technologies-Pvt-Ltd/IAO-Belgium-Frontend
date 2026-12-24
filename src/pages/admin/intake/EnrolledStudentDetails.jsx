@@ -454,7 +454,6 @@ const EnrolledStudentDetails = () => {
         const documentSubTabs = [
           { key: "documents", label: t("studentManagement.tabs.officialDocuments", "Official") },
           { key: "attachments", label: t("studentManagement.tabs.notesAndAttachments", "Notes & Attachments") },
-          { key: "credit_note_documents", label: t("studentManagement.tabs.creditNoteDocuments", "Credit Note Docs") },
         ];
         const isFinanceActive = financeSubTabs.some((tab) => tab.key === activeTab);
         const isDocumentsActive = documentSubTabs.some((tab) => tab.key === activeTab);
@@ -928,7 +927,20 @@ const EnrolledStudentDetails = () => {
                           </span>
                         </TableCell>
                         <TableCell>{item.transaction_id || "—"}</TableCell>
-                        <TableCell>{item.invoice_ref || "-"}</TableCell>
+                        <TableCell className="whitespace-nowrap">
+                          {item.doc_type === "credit_note" ? (
+                            <div className="flex flex-col items-start">
+                              <span>{item.uid || item.invoice_ref || "-"}</span>
+                              {item.original_invoice_uid && (
+                                <span className="text-[11px] text-muted-foreground">
+                                  Orig: {item.original_invoice_uid}
+                                </span>
+                              )}
+                            </div>
+                          ) : (
+                            item.invoice_ref || "-"
+                          )}
+                        </TableCell>
                         <TableCell>{formatPurpose(item)}</TableCell>
                         <TableCell>
                           {item.component_name || t("common.notAvailable")}
@@ -943,6 +955,19 @@ const EnrolledStudentDetails = () => {
                         <TableCell>
                           <div className="flex flex-col items-start gap-1">
                             <StatusBadge status={item.display_status} />
+                            {item.doc_type === "credit_note" && (() => {
+                              const issuerName =
+                                item.reason === "manual" && item.created_by
+                                  ? `${item.created_by.first_name || ""} ${item.created_by.last_name || ""}`.trim() ||
+                                    item.created_by.email
+                                  : "";
+                              return (
+                                <span className="text-[11px] text-muted-foreground whitespace-nowrap">
+                                  {t("creditNote.issuedBy", "Issued by")}:{" "}
+                                  {issuerName || t("common.system", "System")}
+                                </span>
+                              );
+                            })()}
                             {item.doc_type === "invoice" &&
                               item.status === "paid" &&
                               item.has_credit_note &&
@@ -1289,14 +1314,13 @@ const EnrolledStudentDetails = () => {
       )}
 
       {activeTab === "attachments" && (
-        <StudentAttachments
-          studentId={studentData._id}
-          attachments={studentData.attachments || []}
-        />
-      )}
-
-      {activeTab === "credit_note_documents" && (
-        <StudentCreditNoteDocumentsTab userId={studentData._id} />
+        <>
+          <StudentAttachments
+            studentId={studentData._id}
+            attachments={studentData.attachments || []}
+          />
+          <StudentCreditNoteDocumentsTab userId={studentData._id} />
+        </>
       )}
 
       {/* Temporarily disabled — individual module pricing
