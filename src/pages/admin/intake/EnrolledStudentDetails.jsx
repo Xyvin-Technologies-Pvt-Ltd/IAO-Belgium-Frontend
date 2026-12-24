@@ -1,5 +1,16 @@
 import EditStudentDialog from "@/components/admin/student/EditStudentDialog";
-import { Pencil, Download } from "lucide-react";
+import { Pencil, Download, MoreVertical, Eye } from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+// Temporarily disabled — credit note creation
+// import CreateCreditNoteDialog from "@/pages/admin/finance-management/components/CreateCreditNoteDialog";
+import CreditNoteDetailsDialog from "@/pages/admin/finance-management/components/CreditNoteDetailsDialog";
+import StudentCreditNoteDocumentsTab from "./StudentCreditNoteDocumentsTab";
+// import StudentPriceAdjustmentsTab from "./StudentPriceAdjustmentsTab";
 import UserCard from "@/components/admin/UserCard";
 import StudentCompaniesCard from "@/components/admin/student/StudentCompaniesCard";
 import { useCanModify } from "@/hooks/useCanModify";
@@ -7,6 +18,8 @@ import StudentAttendanceTable from "@/components/admin/StudentAttendanceTable";
 import ModuleSelectionCard from "@/components/admin/manual-therapy/ModuleSelectionCard";
 import PreMigrationHistory from "@/components/admin/student/PreMigrationHistory";
 import AssignedModulesSection from "@/components/admin/student/AssignedModulesSection";
+import PreviousExamResultsSection from "@/components/admin/student/PreviousExamResultsSection";
+import AnswerSheetModal from "@/components/teacher/exam/AnswerSheetModal";
 import { useMigratedYearHistory } from "@/store/useArchiveStore";
 import { ErrorMessage, LoadingState } from "@/components/common";
 import { useBreadcrumb } from "@/context/BreadCrumbContext";
@@ -22,7 +35,7 @@ import {
 } from "@/store/useStudentStore";
 import { resolvePreviousEducationLabel } from "@/utils/previousEducation";
 import { getInvoiceHtml, getInvoicePrintHtml } from "@/api/paymentApi";
-import { useParams } from "@tanstack/react-router";
+import { useParams, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { formatTZ } from "@/utils/dateUtils";
@@ -82,12 +95,17 @@ const getDurationUnitLabel = (durationUnit, t) => {
 const EnrolledStudentDetails = () => {
   const { t, i18n } = useTranslation();
   const params = useParams({ strict: false });
+  const navigate = useNavigate();
   const id = params.id;
   const { updateBreadcrumbs } = useBreadcrumb();
 
   const [activeTab, setActiveTab] = useState("progress");
+  const [selectedAttemptId, setSelectedAttemptId] = useState(null);
   const [filter, setFilter] = useState({ year: 1 });
   const [reattemptModule, setReattemptModule] = useState(null);
+  // Temporarily disabled — credit note creation
+  // const [creditNoteInvoiceId, setCreditNoteInvoiceId] = useState(null);
+  const [selectedCreditNote, setSelectedCreditNote] = useState(null);
   const [paymentsPage, setPaymentsPage] = useState(1);
   const [paymentsRowsPerPage, setPaymentsRowsPerPage] = useState(10);
   const [transactionsPage, setTransactionsPage] = useState(1);
@@ -412,6 +430,7 @@ const EnrolledStudentDetails = () => {
 
   const modules = studentData?.assigned_modules || [];
   const exams = examsResponse?.data?.exams || [];
+  const previousExamResults = examsResponse?.data?.previous_exam_results || [];
   const apps = studentData?.assigned_apps || [];
   const invoices = invoicesResponse?.data || [];
   const invoicesTotal = invoicesResponse?.total_count || 0;
@@ -432,96 +451,85 @@ const EnrolledStudentDetails = () => {
         currentApplicationId={studentData?.application_id || id}
       />
 
-      <div className="border-b border-gray-200 dark:border-white/20">
-        <nav className="-mb-px flex space-x-8">
-          <button
-            onClick={() => setActiveTab("progress")}
-            className={`py-2 px-1 border-b-2 font-medium text-sm transition-colors cursor-pointer ${activeTab === "progress"
+      {(() => {
+        const financeSubTabs = [
+          { key: "payments", label: t("studentManagement.tabs.payments", "Payments") },
+          { key: "transactions", label: t("studentManagement.tabs.transactions", "Transactions") },
+          { key: "receipts", label: t("studentManagement.tabs.receipts", "Receipts") },
+          // { key: "price_adjustments", label: t("studentManagement.tabs.priceAdjustments", "Pricing Adjustments") },
+        ];
+        const documentSubTabs = [
+          { key: "documents", label: t("studentManagement.tabs.officialDocuments", "Official") },
+          { key: "attachments", label: t("studentManagement.tabs.notesAndAttachments", "Notes & Attachments") },
+        ];
+        const isFinanceActive = financeSubTabs.some((tab) => tab.key === activeTab);
+        const isDocumentsActive = documentSubTabs.some((tab) => tab.key === activeTab);
+        const tabBtnClass = (active) =>
+          `py-2.5 px-1 border-b-2 font-medium text-sm whitespace-nowrap transition-colors cursor-pointer ${
+            active
               ? "border-[#ff8904] text-[#ff8904]"
               : "border-transparent text-gray-500 dark:text-white/70 hover:text-gray-700 dark:hover:text-white hover:border-gray-300 dark:hover:border-white/30"
-              }`}
-          >
-            {t("studentManagement.tabs.progress", "Academic Progress")}
-          </button>
-          <button
-            onClick={() => setActiveTab("exams")}
-            className={`py-2 px-1 border-b-2 font-medium text-sm transition-colors cursor-pointer ${activeTab === "exams"
+          }`;
+        const pillClass = (active) =>
+          `py-1.5 px-1 border-b-2 text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
+            active
               ? "border-[#ff8904] text-[#ff8904]"
-              : "border-transparent text-gray-500 dark:text-white/70 hover:text-gray-700 dark:hover:text-white hover:border-gray-300 dark:hover:border-white/30"
-              }`}
-          >
-            {t("studentManagement.tabs.exams", "Exams")}
-          </button>
-          {studentData.program_type === "Manual Therapie" && (
-            <button
-              onClick={() => setActiveTab("general")}
-              className={`py-2 px-1 border-b-2 font-medium text-sm transition-colors cursor-pointer ${activeTab === "general"
-                ? "border-[#ff8904] text-[#ff8904]"
-                : "border-transparent text-gray-500 dark:text-white/70 hover:text-gray-700 dark:hover:text-white hover:border-gray-300 dark:hover:border-white/30"
-                }`}
-            >
-              {t("studentManagement.tabs.general", "Module Selection")}
-            </button>
-          )}
-          <button
-            onClick={() => setActiveTab("payments")}
-            className={`py-2 px-1 border-b-2 font-medium text-sm transition-colors cursor-pointer ${activeTab === "payments"
-              ? "border-[#ff8904] text-[#ff8904]"
-              : "border-transparent text-gray-500 dark:text-white/70 hover:text-gray-700 dark:hover:text-white hover:border-gray-300 dark:hover:border-white/30"
-              }`}
-          >
-            {t("studentManagement.tabs.payments", "Payments")}
-          </button>
-          <button
-            onClick={() => setActiveTab("transactions")}
-            className={`py-2 px-1 border-b-2 font-medium text-sm transition-colors cursor-pointer ${activeTab === "transactions"
-              ? "border-[#ff8904] text-[#ff8904]"
-              : "border-transparent text-gray-500 dark:text-white/70 hover:text-gray-700 dark:hover:text-white hover:border-gray-300 dark:hover:border-white/30"
-              }`}
-          >
-            {t("studentManagement.tabs.transactions", "Transactions")}
-          </button>
-          <button
-            onClick={() => setActiveTab("receipts")}
-            className={`py-2 px-1 border-b-2 font-medium text-sm transition-colors cursor-pointer ${activeTab === "receipts"
-              ? "border-[#ff8904] text-[#ff8904]"
-              : "border-transparent text-gray-500 dark:text-white/70 hover:text-gray-700 dark:hover:text-white hover:border-gray-300 dark:hover:border-white/30"
-              }`}
-          >
-            {t("studentManagement.tabs.receipts", "Receipts")}
-          </button>
-          <button
-            onClick={() => setActiveTab("thesis")}
-            className={`py-2 px-1 border-b-2 font-medium text-sm transition-colors cursor-pointer ${activeTab === "thesis"
-              ? "border-[#ff8904] text-[#ff8904]"
-              : "border-transparent text-gray-500 dark:text-white/70 hover:text-gray-700 dark:hover:text-white hover:border-gray-300 dark:hover:border-white/30"
-              }`}
-          >
-            {t("studentManagement.tabs.thesis", "Thesis")}
-          </button>
-          <button
-            onClick={() => setActiveTab("documents")}
-            className={`py-2 px-1 border-b-2 font-medium text-sm transition-colors cursor-pointer ${activeTab === "documents"
-              ? "border-[#ff8904] text-[#ff8904]"
-              : "border-transparent text-gray-500 dark:text-white/70 hover:text-gray-700 dark:hover:text-white hover:border-gray-300 dark:hover:border-white/30"
-              }`}
-          >
-            {t("studentManagement.tabs.documents", "Documents")}
-          </button>
-          <button
-            onClick={() => setActiveTab("attachments")}
-            className={`py-2 px-1 border-b-2 font-medium text-sm transition-colors cursor-pointer ${activeTab === "attachments"
-              ? "border-[#ff8904] text-[#ff8904]"
-              : "border-transparent text-gray-500 dark:text-white/70 hover:text-gray-700 dark:hover:text-white hover:border-gray-300 dark:hover:border-white/30"
-              }`}
-          >
-            {t(
-              "studentManagement.tabs.notesAndAttachments",
-              "Notes & Attachments",
+              : "border-transparent text-gray-400 dark:text-white/50 hover:text-gray-600 dark:hover:text-white hover:border-gray-200"
+          }`;
+
+        return (
+          <div className="space-y-3">
+            <div className="border-b border-gray-200 dark:border-white/20">
+              <nav className="-mb-px flex gap-6 overflow-x-auto">
+                <button onClick={() => setActiveTab("progress")} className={tabBtnClass(activeTab === "progress")}>
+                  {t("studentManagement.tabs.progressShort", "Progress")}
+                </button>
+                <button onClick={() => setActiveTab("exams")} className={tabBtnClass(activeTab === "exams")}>
+                  {t("studentManagement.tabs.exams", "Exams")}
+                </button>
+                {studentData.program_type === "Manual Therapie" && (
+                  <button onClick={() => setActiveTab("general")} className={tabBtnClass(activeTab === "general")}>
+                    {t("studentManagement.tabs.modulesShort", "Modules")}
+                  </button>
+                )}
+                <button onClick={() => setActiveTab("thesis")} className={tabBtnClass(activeTab === "thesis")}>
+                  {t("studentManagement.tabs.thesis", "Thesis")}
+                </button>
+                <button onClick={() => setActiveTab("payments")} className={tabBtnClass(isFinanceActive)}>
+                  {t("studentManagement.tabs.finance", "Finance")}
+                </button>
+                <button onClick={() => setActiveTab("documents")} className={tabBtnClass(isDocumentsActive)}>
+                  {t("studentManagement.tabs.documents", "Documents")}
+                </button>
+              </nav>
+            </div>
+
+            {isFinanceActive && (
+              <div className="border-b border-gray-150 dark:border-white/10">
+                <nav className="-mb-px flex space-x-6 overflow-x-auto">
+                  {financeSubTabs.map((sub) => (
+                    <button key={sub.key} onClick={() => setActiveTab(sub.key)} className={pillClass(activeTab === sub.key)}>
+                      {sub.label}
+                    </button>
+                  ))}
+                </nav>
+              </div>
             )}
-          </button>
-        </nav>
-      </div>
+
+            {isDocumentsActive && (
+              <div className="border-b border-gray-150 dark:border-white/10">
+                <nav className="-mb-px flex space-x-6 overflow-x-auto">
+                  {documentSubTabs.map((sub) => (
+                    <button key={sub.key} onClick={() => setActiveTab(sub.key)} className={pillClass(activeTab === sub.key)}>
+                      {sub.label}
+                    </button>
+                  ))}
+                </nav>
+              </div>
+            )}
+          </div>
+        );
+      })()}
 
       {activeTab === "progress" && (
         <div className="space-y-6">
@@ -566,6 +574,7 @@ const EnrolledStudentDetails = () => {
                   studentId={studentData?._id}
                   totalYears={totalYears}
                   currentYear={studentData?.current_year || filter?.year || 1}
+                  selectedYear={filter.year}
                   durationUnit={studentData?.duration_unit || "years"}
                   onReattempt={setReattemptModule}
                   onDone={() => {
@@ -799,8 +808,31 @@ const EnrolledStudentDetails = () => {
               </TableHeader>
               <TableBody>
                 {exams.length > 0 ? (
-                  exams.map((exam) => (
-                    <TableRow key={String(exam._id)}>
+                  exams.map((exam) => {
+                    const isPracticalClickable =
+                      exam.type === "practical" && Boolean(exam.planned_practical_exam_id);
+                    const isAttemptClickable =
+                      exam.type !== "practical" && Boolean(exam.attempt_id);
+                    const isClickable = isPracticalClickable || isAttemptClickable;
+
+                    return (
+                    <TableRow
+                      key={String(exam._id)}
+                      className={isClickable ? "hover:bg-muted/50 cursor-pointer" : ""}
+                      onClick={() => {
+                        if (isPracticalClickable) {
+                          navigate({
+                            to: "/admin/results/practical/$plannedId/student/$applicationId",
+                            params: {
+                              plannedId: exam.planned_practical_exam_id,
+                              applicationId,
+                            },
+                          });
+                        } else if (isAttemptClickable) {
+                          setSelectedAttemptId(exam.attempt_id);
+                        }
+                      }}
+                    >
                       <TableCell>{exam.exam_name}</TableCell>
                       <TableCell className="capitalize">
                         {exam.type || "-"}
@@ -855,7 +887,8 @@ const EnrolledStudentDetails = () => {
                             : "—"}
                       </TableCell>
                     </TableRow>
-                  ))
+                    );
+                  })
                 ) : (
                   <TableRow>
                     <TableCell
@@ -872,6 +905,26 @@ const EnrolledStudentDetails = () => {
               </TableBody>
             </Table>
           )}
+          {!isExamsLoading && !isExamsFetching && (
+            <PreviousExamResultsSection
+              results={previousExamResults}
+              student={
+                studentData
+                  ? {
+                      first_name: studentData.first_name,
+                      last_name: studentData.last_name,
+                      email: studentData.email,
+                      uid: studentData.uid,
+                    }
+                  : null
+              }
+            />
+          )}
+          <AnswerSheetModal
+            open={!!selectedAttemptId}
+            attemptId={selectedAttemptId}
+            onClose={() => setSelectedAttemptId(null)}
+          />
         </div>
       )}
 
@@ -910,7 +963,7 @@ const EnrolledStudentDetails = () => {
                       {t("studentManagement.table.status", "Status")}
                     </TableHead>
                     <TableHead>{t("common.date", "Date")}</TableHead>
-                    <TableHead>{t("common.actions", "Actions")}</TableHead>
+                    <TableHead className="text-right w-[90px]">{t("common.actions", "Actions")}</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -925,7 +978,20 @@ const EnrolledStudentDetails = () => {
                           </span>
                         </TableCell>
                         <TableCell>{item.transaction_id || "—"}</TableCell>
-                        <TableCell>{item.invoice_ref || "-"}</TableCell>
+                        <TableCell className="whitespace-nowrap">
+                          {item.doc_type === "credit_note" ? (
+                            <div className="flex flex-col items-start">
+                              <span>{item.uid || item.invoice_ref || "-"}</span>
+                              {item.original_invoice_uid && (
+                                <span className="text-[11px] text-muted-foreground">
+                                  Orig: {item.original_invoice_uid}
+                                </span>
+                              )}
+                            </div>
+                          ) : (
+                            item.invoice_ref || "-"
+                          )}
+                        </TableCell>
                         <TableCell>{formatPurpose(item)}</TableCell>
                         <TableCell>
                           {item.component_name || t("common.notAvailable")}
@@ -938,30 +1004,94 @@ const EnrolledStudentDetails = () => {
                           {formatBillingMethod(item)}
                         </TableCell>
                         <TableCell>
-                          <StatusBadge status={item.display_status} />
+                          <div className="flex flex-col items-start gap-1">
+                            <StatusBadge status={item.display_status} />
+                            {item.doc_type === "credit_note" && (() => {
+                              const issuerName =
+                                item.reason === "manual" && item.created_by
+                                  ? `${item.created_by.first_name || ""} ${item.created_by.last_name || ""}`.trim() ||
+                                    item.created_by.email
+                                  : "";
+                              return (
+                                <span className="text-[11px] text-muted-foreground whitespace-nowrap">
+                                  {t("creditNote.issuedBy", "Issued by")}:{" "}
+                                  {issuerName || t("common.system", "System")}
+                                </span>
+                              );
+                            })()}
+                            {item.doc_type === "invoice" &&
+                              item.status === "paid" &&
+                              item.has_credit_note &&
+                              Number(item.credited_amount || 0) > 0 && (
+                                <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold bg-amber-100 text-amber-800 dark:bg-amber-950/50 dark:text-amber-300 border border-amber-200">
+                                  Partially credited ({item.currency || "EUR"}{" "}
+                                  {Number(item.credited_amount).toFixed(2)})
+                                </span>
+                              )}
+                          </div>
                         </TableCell>
                         <TableCell>
                           {moment(item.sort_date || item.createdAt).format(
                             "DD-MM-YYYY",
                           )}
                         </TableCell>
-                        <TableCell>
-                          {canViewDocument(item) ? (
-                            <button
-                              type="button"
-                              onClick={() => handleDownloadDocument(item)}
-                              className="inline-flex items-center gap-1 text-sm font-medium text-blue-600 hover:text-blue-800 transition-colors cursor-pointer"
-                              title={t("studentManagement.details.downloadInvoice")}
-                            >
-                              <Download size={14} />
-                              {item.doc_type === "credit_note"
-                                ? t(
-                                  "studentManagement.details.viewCreditNote",
-                                  "View credit note",
-                                )
-                                : t("studentManagement.details.viewInvoice")}
-                            </button>
-                          ) : null}
+                        <TableCell className="text-right">
+                          {(() => {
+                            const canView = canViewDocument(item);
+                            const isCn = item.doc_type === "credit_note";
+                            // Temporarily disabled — credit note creation
+                            // const canCreateCn =
+                            //   item.doc_type === "invoice" &&
+                            //   item.status === "paid" &&
+                            //   !item.has_credit_note;
+                            if (!canView && !isCn) return null;
+                            return (
+                              <DropdownMenu>
+                                <DropdownMenuTrigger asChild>
+                                  <button
+                                    type="button"
+                                    className="p-1.5 rounded-md text-sidebar-foreground/70 hover:bg-muted transition-colors cursor-pointer"
+                                    aria-label={t("common.actions", "Actions")}
+                                  >
+                                    <MoreVertical size={16} />
+                                  </button>
+                                </DropdownMenuTrigger>
+                                <DropdownMenuContent align="end">
+                                  {isCn && (
+                                    <DropdownMenuItem
+                                      onClick={() => setSelectedCreditNote(item)}
+                                      className="cursor-pointer"
+                                    >
+                                      <Eye size={14} className="mr-2 text-sidebar-foreground/70" />
+                                      {t("creditNote.viewDetails", "View details")}
+                                    </DropdownMenuItem>
+                                  )}
+                                  {canView && (
+                                    <DropdownMenuItem
+                                      onClick={() => handleDownloadDocument(item)}
+                                      className="cursor-pointer"
+                                    >
+                                      <Download size={14} className="mr-2 text-blue-600" />
+                                      {isCn
+                                        ? t("studentManagement.details.viewCreditNote", "View credit note")
+                                        : t("studentManagement.details.viewInvoice", "View expense note")}
+                                    </DropdownMenuItem>
+                                  )}
+                                  {/* Temporarily disabled — credit note creation
+                                  {canCreateCn && (
+                                    <DropdownMenuItem
+                                      onClick={() => setCreditNoteInvoiceId(item._id)}
+                                      className="cursor-pointer"
+                                    >
+                                      <FileMinus size={14} className="mr-2 text-amber-600" />
+                                      {t("creditNote.createTitle", "Create Credit Note")}
+                                    </DropdownMenuItem>
+                                  )}
+                                  */}
+                                </DropdownMenuContent>
+                              </DropdownMenu>
+                            );
+                          })()}
                         </TableCell>
                       </TableRow>
                     ))
@@ -1238,11 +1368,38 @@ const EnrolledStudentDetails = () => {
       )}
 
       {activeTab === "attachments" && (
-        <StudentAttachments
-          studentId={studentData._id}
-          attachments={studentData.attachments || []}
+        <>
+          <StudentAttachments
+            studentId={studentData._id}
+            attachments={studentData.attachments || []}
+          />
+          <StudentCreditNoteDocumentsTab userId={studentData._id} />
+        </>
+      )}
+
+      {/* Temporarily disabled — individual module pricing
+      {activeTab === "price_adjustments" && (
+        <StudentPriceAdjustmentsTab
+          applicationId={studentData.application_id || id}
+          durationUnit={getDurationUnitLabel(studentData?.duration_unit, t)}
         />
       )}
+      */}
+
+      {/* Temporarily disabled — credit note creation
+      <CreateCreditNoteDialog
+        open={Boolean(creditNoteInvoiceId)}
+        onOpenChange={(open) => !open && setCreditNoteInvoiceId(null)}
+        invoiceId={creditNoteInvoiceId}
+        onSuccess={() => refetchInvoices()}
+      />
+      */}
+
+      <CreditNoteDetailsDialog
+        open={Boolean(selectedCreditNote)}
+        onClose={() => setSelectedCreditNote(null)}
+        creditNote={selectedCreditNote}
+      />
 
       {isEditModalOpen && (
         <div className="fixed inset-0 flex items-center justify-center bg-black/50 z-50 p-4">

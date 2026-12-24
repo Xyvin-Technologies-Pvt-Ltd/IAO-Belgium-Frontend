@@ -58,6 +58,9 @@ const SearchableSelect = ({
   };
 
   const showEmptyState = !isLoading && items.length === 0;
+  const hasSelectedItem = Boolean(
+    value && items?.some((item) => String(item._id) === String(value)),
+  );
 
   return (
     <div className={cn("min-w-0 space-y-2", className)}>
@@ -72,7 +75,7 @@ const SearchableSelect = ({
       )}
 
       <Select
-        key={`${value || ""}-${items?.length || 0}`}
+        key={`${value || ""}-${hasSelectedItem ? "1" : "0"}`}
         open={isOpen}
         value={value || ""}
         onValueChange={onChange}
