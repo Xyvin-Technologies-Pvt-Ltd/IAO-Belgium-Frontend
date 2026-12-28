@@ -223,7 +223,9 @@ const Exams = () => {
                     {i?.is_resit && (
                       <Badge variant="outline">
                         {t("exam.resitOf", "Resit of")}{" "}
-                        {i?.parent_exam?.name || t("exam.resit", "Resit")}
+                        {i?.parent_exam?.name ||
+                          i?.parent_legacy_exam_name ||
+                          t("exam.resit", "Resit")}
                       </Badge>
                     )}
                   </div>

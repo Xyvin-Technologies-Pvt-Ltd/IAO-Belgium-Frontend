@@ -7,6 +7,7 @@ import FormActions from "@/components/ui/forms/FormActions";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
+import { Checkbox } from "@/components/ui/checkbox";
 import {
   Select,
   SelectContent,
@@ -16,6 +17,7 @@ import {
 } from "@/components/ui/select";
 import QuestionSourceSelector from "./QuestionSourceSelector";
 import { useCreateExam, useUpdateExam, useGetExamsDropdown } from "@/store/useExamStore";
+import { useGetLegacyExamNames } from "@/store/useResitStore";
 import {
   useGetAllLanguages,
   useGetAllPrograms,
@@ -31,6 +33,7 @@ const ExamForm = ({ open, onClose, examData, onSuccess }) => {
 
   const [programSearchTerm, setProgramSearchTerm] = useState("");
   const [batchSearchTerm, setBatchSearchTerm] = useState("");
+  const [isLegacyResit, setIsLegacyResit] = useState(false);
 
   const {
     register,
@@ -60,6 +63,7 @@ const ExamForm = ({ open, onClose, examData, onSuccess }) => {
       deadline: "",
       teachers: [],
       parent_exam: "",
+      parent_legacy_exam_name: "",
     },
   });
 
@@ -115,7 +119,27 @@ const ExamForm = ({ open, onClose, examData, onSuccess }) => {
   const questionSources = watch("question_sources") || [];
   const createExam = useCreateExam();
   const updateExam = useUpdateExam();
-  const parentLocked = isEdit && !!(examData?.parent_exam);
+  const parentLocked =
+    isEdit && !!(examData?.parent_exam || examData?.parent_legacy_exam_name);
+
+  const { data: legacyExamNamesData, isLoading: legacyExamNamesLoading } =
+    useGetLegacyExamNames({
+      enabled: open && selectedType === "practical" && isLegacyResit,
+    });
+
+  const legacyExamItems = (legacyExamNamesData?.data || []).map((name) => ({
+    _id: name,
+    name,
+  }));
+  if (
+    examData?.parent_legacy_exam_name &&
+    !legacyExamItems.some((e) => e._id === examData.parent_legacy_exam_name)
+  ) {
+    legacyExamItems.unshift({
+      _id: examData.parent_legacy_exam_name,
+      name: examData.parent_legacy_exam_name,
+    });
+  }
 
   const { data: parentExamsData, isLoading: parentExamsLoading } = useGetExamsDropdown(
     {
@@ -162,7 +186,9 @@ const ExamForm = ({ open, onClose, examData, onSuccess }) => {
       deadline: "",
       teachers: [],
       parent_exam: "",
+      parent_legacy_exam_name: "",
     });
+    setIsLegacyResit(false);
     setProgramSearchTerm("");
     setBatchSearchTerm("");
     onClose();
@@ -200,7 +226,9 @@ const ExamForm = ({ open, onClose, examData, onSuccess }) => {
         deadline: examData.deadline ? examData.deadline.split("T")[0] : "",
         teachers: examData.teachers?.map((t) => typeof t === "object" ? t._id : t) || [],
         parent_exam: examData.parent_exam?._id || examData.parent_exam || "",
+        parent_legacy_exam_name: examData.parent_legacy_exam_name || "",
       });
+      setIsLegacyResit(!!examData.parent_legacy_exam_name);
     } else if (!examData && open) {
       reset({
         name: "",
@@ -221,7 +249,9 @@ const ExamForm = ({ open, onClose, examData, onSuccess }) => {
         deadline: "",
         teachers: [],
         parent_exam: "",
+        parent_legacy_exam_name: "",
       });
+      setIsLegacyResit(false);
       setProgramSearchTerm("");
       setBatchSearchTerm("");
     }
@@ -263,11 +293,21 @@ const ExamForm = ({ open, onClose, examData, onSuccess }) => {
       delete finalValues.teachers;
     }
 
-    if (values.parent_exam && values.parent_exam !== "__none__") {
+    if (
+      values.type === "practical" &&
+      isLegacyResit &&
+      values.parent_legacy_exam_name
+    ) {
+      finalValues.parent_legacy_exam_name = values.parent_legacy_exam_name;
+      finalValues.parent_exam = null;
+      finalValues.is_resit = true;
+    } else if (values.parent_exam && values.parent_exam !== "__none__") {
       finalValues.parent_exam = values.parent_exam;
+      finalValues.parent_legacy_exam_name = null;
       finalValues.is_resit = true;
     } else {
       finalValues.parent_exam = null;
+      finalValues.parent_legacy_exam_name = null;
       finalValues.is_resit = false;
     }
 
@@ -323,6 +363,8 @@ const ExamForm = ({ open, onClose, examData, onSuccess }) => {
                 onValueChange={(v) => {
                   setValue("type", v, { shouldValidate: true });
                   setValue("parent_exam", "");
+                  setValue("parent_legacy_exam_name", "");
+                  setIsLegacyResit(false);
                   if (v !== "sit-at-home") {
                     setValue("program", "");
                     setValue("batch", "");
@@ -354,19 +396,74 @@ const ExamForm = ({ open, onClose, examData, onSuccess }) => {
               )}
             </div>
 
-            <SearchableSelect
-              label={t("exam.form.resitOf", "Resit of")}
-              placeholder={t("exam.form.resitOfPlaceholder", "None — this is a normal exam")}
-              searchPlaceholder={t("exam.form.resitOfSearch", "Search exams...")}
-              items={parentExams}
-              value={watch("parent_exam") || "__none__"}
-              onChange={(value) => {
-                setValue("parent_exam", !value || value === "__none__" ? "" : value);
-              }}
-              isLoading={parentExamsLoading}
-              disabled={parentLocked}
-              error={errors.parent_exam?.message}
-            />
+            {!isLegacyResit && (
+              <SearchableSelect
+                label={t("exam.form.resitOf", "Resit of")}
+                placeholder={t("exam.form.resitOfPlaceholder", "None — this is a normal exam")}
+                searchPlaceholder={t("exam.form.resitOfSearch", "Search exams...")}
+                items={parentExams}
+                value={watch("parent_exam") || "__none__"}
+                onChange={(value) => {
+                  setValue("parent_exam", !value || value === "__none__" ? "" : value);
+                }}
+                isLoading={parentExamsLoading}
+                disabled={parentLocked}
+                error={errors.parent_exam?.message}
+              />
+            )}
+
+            {selectedType === "practical" && (
+              <div className="space-y-3">
+                <div className="flex items-center space-x-2">
+                  <Checkbox
+                    id="is-legacy-resit"
+                    checked={isLegacyResit}
+                    disabled={parentLocked}
+                    onCheckedChange={(checked) => {
+                      const next = !!checked;
+                      setIsLegacyResit(next);
+                      if (next) {
+                        setValue("parent_exam", "");
+                      } else {
+                        setValue("parent_legacy_exam_name", "");
+                      }
+                    }}
+                  />
+                  <Label
+                    htmlFor="is-legacy-resit"
+                    className="text-sm font-medium cursor-pointer text-gray-900 dark:text-white"
+                  >
+                    {t(
+                      "exam.form.resitForPreviousExam",
+                      "Resit for a previous exam",
+                    )}
+                  </Label>
+                </div>
+
+                {isLegacyResit && (
+                  <SearchableSelect
+                    label={t("exam.form.previousExam", "Previous exam")}
+                    placeholder={t(
+                      "exam.form.previousExamPlaceholder",
+                      "Select previous exam",
+                    )}
+                    searchPlaceholder={t(
+                      "exam.form.resitOfSearch",
+                      "Search exams...",
+                    )}
+                    items={legacyExamItems}
+                    value={watch("parent_legacy_exam_name") || ""}
+                    onChange={(value) => {
+                      setValue("parent_legacy_exam_name", value || "");
+                    }}
+                    isLoading={legacyExamNamesLoading}
+                    disabled={parentLocked}
+                    error={errors.parent_legacy_exam_name?.message}
+                    required
+                  />
+                )}
+              </div>
+            )}
 
             {watch("type") === "sit-at-home" && (
               <div className="border border-gray-200 dark:border-gray-700 rounded-lg p-4 space-y-4 bg-gray-50 dark:bg-gray-900/50">

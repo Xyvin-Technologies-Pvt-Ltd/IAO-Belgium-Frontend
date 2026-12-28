@@ -2,6 +2,8 @@ import { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { downloadCsv } from "@/utils/exportCsv";
 import ExportMenu from "@/components/common/ExportMenu";
+import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import {
   Select,
@@ -21,7 +23,9 @@ import {
 import TableSkeleton from "@/components/ui/table/TableSkeleton";
 import { Pagination } from "@/components/ui/table/Pagination";
 import PreviousResultDetailDialog from "@/components/admin/results/PreviousResultDetailDialog";
+import AssignResitDialog from "./AssignResitDialog";
 import { useDebounce } from "@/hooks/useDebounce";
+import { useCanModify } from "@/hooks/useCanModify";
 import {
   useGetAdminLegacyPracticalResults,
   exportAdminLegacyPracticalResults,
@@ -41,8 +45,15 @@ const formatTeachers = (teachers = []) =>
     .filter(Boolean)
     .join(", ");
 
+const ELIGIBLE_LEGACY_RESULTS = new Set([
+  "fail",
+  "compensable_fail",
+  "admin_followup_required",
+]);
+
 const PreviousResultsTab = () => {
   const { t } = useTranslation();
+  const canModify = useCanModify("operations");
   const [page, setPage] = useState(1);
   const [rowsPerPage, setRowsPerPage] = useState(10);
   const [search, setSearch] = useState("");
@@ -52,10 +63,17 @@ const PreviousResultsTab = () => {
   const [attempt, setAttempt] = useState("all");
   const [resultFilter, setResultFilter] = useState("all");
   const [selectedRow, setSelectedRow] = useState(null);
+  const [selected, setSelected] = useState({});
+  const [assignOpen, setAssignOpen] = useState(false);
 
   useEffect(() => {
     setPage(1);
+    setSelected({});
   }, [debouncedSearch, academicYear, year, attempt, resultFilter]);
+
+  useEffect(() => {
+    setSelected({});
+  }, [page]);
 
   const queryParams = {
     page,
@@ -83,7 +101,44 @@ const PreviousResultsTab = () => {
   const attempts = filterOptions.attempts || [];
 
   const hasAttemptColumn = results.some((row) => String(row.attempt || "").trim() !== "");
-  const colSpan = hasAttemptColumn ? 10 : 9;
+  const colSpan = hasAttemptColumn ? 13 : 12;
+
+  const selectedList = Object.values(selected);
+  const selectedExamNames = [
+    ...new Set(selectedList.map((s) => s.examName)),
+  ];
+  const canAssign =
+    selectedList.length > 0 &&
+    selectedExamNames.length === 1 &&
+    Boolean(selectedExamNames[0]);
+
+  const toggleRow = (row) => {
+    const key = row._id;
+    setSelected((prev) => {
+      const next = { ...prev };
+      if (next[key]) delete next[key];
+      else {
+        next[key] = {
+          legacyResultId: row._id,
+          examName: String(row.exam_name || "").trim(),
+        };
+      }
+      return next;
+    });
+  };
+
+  const handleOpenAssign = () => {
+    if (!canAssign) {
+      toast.error(
+        t(
+          "resultsManagement.resit.sameExam",
+          "Select students from the same exam to assign a resit.",
+        ),
+      );
+      return;
+    }
+    setAssignOpen(true);
+  };
 
   const handleExport = async (format) => {
     const toastId = toast.loading(t("common.preparingExport", "Preparing export..."));
@@ -119,6 +174,9 @@ const PreviousResultsTab = () => {
         "Grade",
         "Result Status",
         "Exam Date",
+        "Resit Assigned",
+        "Resit Score",
+        "Resit Status",
         "Strengths",
         "Areas for Improvement",
         "Feedup",
@@ -156,6 +214,13 @@ const PreviousResultsTab = () => {
             esc(row.score ?? ""),
             esc(resultLabel),
             esc(row.exam_date ? formatInstant(row.exam_date, "YYYY-MM-DD") : ""),
+            esc(row.resit_assigned ? "Yes" : "No"),
+            esc(
+              row.resit_score !== undefined && row.resit_score !== null
+                ? row.resit_score
+                : "N/A",
+            ),
+            esc(row.resit_result || "N/A"),
             esc(row.strengths),
             esc(row.areas_for_improvement),
             esc(row.feedup),
@@ -259,17 +324,30 @@ const PreviousResultsTab = () => {
           </Select>
         </div>
 
-        <ExportMenu
-          variant="default"
-          onExport={handleExport}
-          className="flex items-center gap-2 bg-[#ff8904] hover:bg-[#ff8904]/90 text-white font-medium"
-          label={t("resultsManagement.exportBtn")}
-        />
+        <div className="flex items-center gap-2 shrink-0">
+          <ExportMenu
+            variant="default"
+            onExport={handleExport}
+            className="flex items-center gap-2 bg-[#ff8904] hover:bg-[#ff8904]/90 text-white font-medium"
+            label={t("resultsManagement.exportBtn")}
+          />
+          {canModify && (
+            <Button
+              variant="outline"
+              onClick={handleOpenAssign}
+              disabled={selectedList.length === 0}
+            >
+              {t("resultsManagement.resit.assignBtn", "Assign resit")}
+              {selectedList.length > 0 ? ` (${selectedList.length})` : ""}
+            </Button>
+          )}
+        </div>
       </div>
 
       <Table>
         <TableHeader>
           <TableRow>
+            <TableHead className="w-10"></TableHead>
             <TableHead>{t("resultsManagement.table.student")}</TableHead>
             <TableHead>{t("resultsManagement.table.exam")}</TableHead>
             <TableHead>{t("resultsManagement.table.topic", "Topic")}</TableHead>
@@ -281,6 +359,8 @@ const PreviousResultsTab = () => {
             <TableHead>{t("resultsManagement.table.examiners", "Examiner(s)")}</TableHead>
             <TableHead>{t("resultsManagement.table.grade", "Grade")}</TableHead>
             <TableHead>{t("resultsManagement.table.status")}</TableHead>
+            <TableHead>{t("resultsManagement.table.resit", "Resit")}</TableHead>
+            <TableHead>{t("resultsManagement.table.resitScore", "Resit score")}</TableHead>
             <TableHead>{t("common.examDate", "Exam Date")}</TableHead>
           </TableRow>
         </TableHeader>
@@ -307,6 +387,16 @@ const PreviousResultsTab = () => {
                   className="hover:bg-muted/50 cursor-pointer"
                   onClick={() => setSelectedRow(row)}
                 >
+                  <TableCell onClick={(e) => e.stopPropagation()}>
+                    <Checkbox
+                      checked={!!selected[row._id]}
+                      onCheckedChange={() => toggleRow(row)}
+                      disabled={
+                        !ELIGIBLE_LEGACY_RESULTS.has(row.result) ||
+                        row.resit_assigned
+                      }
+                    />
+                  </TableCell>
                   <TableCell className="font-medium text-dashboard-text dark:text-white">
                     <div>
                       <span>{studentName || "—"}</span>
@@ -333,6 +423,21 @@ const PreviousResultsTab = () => {
                   <TableCell>
                     {row.result ? <StatusBadge status={row.result} /> : "—"}
                   </TableCell>
+                  <TableCell>
+                    {row.resit_assigned
+                      ? t("resultsManagement.resit.assigned", "Assigned")
+                      : t("resultsManagement.resit.notAssigned", "—")}
+                  </TableCell>
+                  <TableCell>
+                    {row.resit_result ? (
+                      <span>
+                        {row.resit_score ?? "—"}{" "}
+                        <StatusBadge status={row.resit_result} />
+                      </span>
+                    ) : (
+                      "—"
+                    )}
+                  </TableCell>
                   <TableCell className="text-gray-500 dark:text-white/60">
                     {row.exam_date ? formatInstant(row.exam_date, "DD-MM-YYYY") : "—"}
                   </TableCell>
@@ -355,6 +460,14 @@ const PreviousResultsTab = () => {
         rowsPerPage={rowsPerPage}
         setRowsPerPage={setRowsPerPage}
         totalRows={totalRows}
+      />
+
+      <AssignResitDialog
+        open={assignOpen}
+        onOpenChange={setAssignOpen}
+        legacyResultIds={selectedList.map((s) => s.legacyResultId)}
+        parentLegacyExamName={selectedExamNames[0] || ""}
+        onAssigned={() => setSelected({})}
       />
 
       <PreviousResultDetailDialog

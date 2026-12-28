@@ -20,6 +20,16 @@ export const assignResitStudents = async (data) => {
   return response.data;
 };
 
+export const getLegacyExamNames = async () => {
+  const response = await axiosInstance.get("/resit/legacy-exam-names");
+  return response.data;
+};
+
+export const assignLegacyResitStudents = async (data) => {
+  const response = await axiosInstance.post("/resit/legacy-assignments", data);
+  return response.data;
+};
+
 export const cancelResitAssignment = async (id) => {
   const response = await axiosInstance.delete(`/resit/assignments/${id}`);
   return response.data;

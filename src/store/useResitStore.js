@@ -5,9 +5,20 @@ import {
   updateResitPlanning,
   getResitPlannings,
   assignResitStudents,
+  getLegacyExamNames,
+  assignLegacyResitStudents,
   updateResitTeacherStatus,
   getResitPlanningAssignments,
 } from "@/api/resitApi";
+
+export const useGetLegacyExamNames = (options = {}) => {
+  return useQuery({
+    queryKey: ["legacy-exam-names"],
+    queryFn: getLegacyExamNames,
+    staleTime: 60000,
+    ...options,
+  });
+};
 
 export const useGetResitPlanningAssignments = (id, params = {}, options = {}) => {
   return useQuery({
@@ -66,6 +77,21 @@ export const useAssignResitStudents = () => {
     onSuccess: (response) => {
       queryClient.invalidateQueries({ queryKey: ["admin-exam-results"] });
       queryClient.invalidateQueries({ queryKey: ["admin-practical-exam-results"] });
+      queryClient.invalidateQueries({ queryKey: ["resit-plannings"] });
+      toast.success(response?.message || "Students assigned to resit successfully!");
+    },
+    onError: (error) => {
+      toast.error(error?.message || "Failed to assign resit");
+    },
+  });
+};
+
+export const useAssignLegacyResitStudents = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: assignLegacyResitStudents,
+    onSuccess: (response) => {
+      queryClient.invalidateQueries({ queryKey: ["admin-legacy-practical-results"] });
       queryClient.invalidateQueries({ queryKey: ["resit-plannings"] });
       toast.success(response?.message || "Students assigned to resit successfully!");
     },

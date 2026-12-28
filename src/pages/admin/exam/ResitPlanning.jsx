@@ -109,7 +109,9 @@ const ResitPlanningPage = () => {
       duration: exam.duration,
       name: exam.parent_exam?.name
         ? `${exam.name} — ${t("exam.resitOf", "Resit of")} ${exam.parent_exam.name}`
-        : exam.name,
+        : exam.parent_legacy_exam_name
+          ? `${exam.name} — ${t("exam.resitOf", "Resit of")} ${exam.parent_legacy_exam_name}`
+          : exam.name,
     }));
 
   const {
