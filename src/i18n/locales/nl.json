@@ -179,7 +179,9 @@
       "approved": "Goedgekeurd",
       "rejected": "Afgewezen",
       "revoked": "Ingetrokken",
-      "expired": "Verlopen"
+      "expired": "Verlopen",
+      "compensableFail": "Compenseerbare onvoldoende",
+      "adminFollowupRequired": "Verdere administratieve opvolging vereist"
     },
     "file": "bestand",
     "actions": "Acties",

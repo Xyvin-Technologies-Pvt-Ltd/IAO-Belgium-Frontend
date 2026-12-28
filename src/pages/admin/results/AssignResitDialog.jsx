@@ -9,18 +9,35 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import SearchableSelect from "@/components/ui/forms/SearchableSelect";
-import { useGetResitPlannings, useAssignResitStudents } from "@/store/useResitStore";
+import {
+  useGetResitPlannings,
+  useAssignResitStudents,
+  useAssignLegacyResitStudents,
+} from "@/store/useResitStore";
 import { formatInstant } from "@/utils/dateUtils";
 import { toast } from "sonner";
 
-const AssignResitDialog = ({ open, onOpenChange, parentExamId, applicationIds, onAssigned }) => {
+const AssignResitDialog = ({
+  open,
+  onOpenChange,
+  parentExamId,
+  applicationIds = [],
+  legacyResultIds = [],
+  parentLegacyExamName = "",
+  onAssigned,
+}) => {
   const { t } = useTranslation();
   const [planningId, setPlanningId] = useState("");
+  const isLegacy = legacyResultIds.length > 0;
   const { data, isLoading } = useGetResitPlannings(
-    { parent_exam: parentExamId, page: 1, limit: 50 },
-    { enabled: open && !!parentExamId },
+    isLegacy
+      ? { parent_legacy_exam_name: parentLegacyExamName, page: 1, limit: 50 }
+      : { parent_exam: parentExamId, page: 1, limit: 50 },
+    { enabled: open && (isLegacy ? !!parentLegacyExamName : !!parentExamId) },
   );
   const assign = useAssignResitStudents();
+  const assignLegacy = useAssignLegacyResitStudents();
+  const activeMutation = isLegacy ? assignLegacy : assign;
 
   const items = (data?.data || []).map((row) => ({
     _id: row._id,
@@ -34,17 +51,20 @@ const AssignResitDialog = ({ open, onOpenChange, parentExamId, applicationIds, o
       toast.error(t("resultsManagement.resit.selectPlanning", "Select a resit planning"));
       return;
     }
-    assign.mutate(
-      { resit_planning_id: planningId, application_ids: applicationIds },
-      {
-        onSuccess: () => {
-          setPlanningId("");
-          onOpenChange(false);
-          onAssigned?.();
-        },
+    const payload = isLegacy
+      ? { resit_planning_id: planningId, legacy_result_ids: legacyResultIds }
+      : { resit_planning_id: planningId, application_ids: applicationIds };
+
+    activeMutation.mutate(payload, {
+      onSuccess: () => {
+        setPlanningId("");
+        onOpenChange(false);
+        onAssigned?.();
       },
-    );
+    });
   };
+
+  const selectedCount = isLegacy ? legacyResultIds.length : applicationIds.length;
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -56,7 +76,7 @@ const AssignResitDialog = ({ open, onOpenChange, parentExamId, applicationIds, o
         </DialogHeader>
         <p className="text-sm text-muted-foreground">
           {t("resultsManagement.resit.assignHint", {
-            count: applicationIds.length,
+            count: selectedCount,
             defaultValue: "Assign {{count}} selected student(s) to a planned resit.",
           })}
         </p>
@@ -73,8 +93,12 @@ const AssignResitDialog = ({ open, onOpenChange, parentExamId, applicationIds, o
           <Button variant="outline" type="button" onClick={() => onOpenChange(false)}>
             {t("common.cancel", "Cancel")}
           </Button>
-          <Button type="button" onClick={handleAssign} disabled={assign.isPending}>
-            {assign.isPending
+          <Button
+            type="button"
+            onClick={handleAssign}
+            disabled={activeMutation.isPending}
+          >
+            {activeMutation.isPending
               ? t("common.saving", "Saving...")
               : t("resultsManagement.resit.assignBtn", "Assign resit")}
           </Button>

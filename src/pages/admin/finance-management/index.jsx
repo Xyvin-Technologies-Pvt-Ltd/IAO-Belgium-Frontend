@@ -10,8 +10,9 @@ import {
   FileText,
   BookOpen,
   AlertCircle,
-  FileMinus,
-  FolderLock,
+  // Temporarily disabled — bulk credit note creation & official documents
+  // FileMinus,
+  // FolderLock,
 } from "lucide-react";
 import { useNavigate } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
@@ -153,30 +154,31 @@ const REPORT_CARDS = [
     permissionPath: "/admin/finance-reports",
     adminOnly: true,
   },
-  {
-    key: "bulk_credit_notes",
-    titleKey: "Bulk Credit Notes",
-    descriptionKey: "Generate credit notes for multiple selected PAID invoices",
-    icon: FileMinus,
-    iconColor: "#d97706",
-    bgColor: "rgba(217,119,6,0.08)",
-    accentColor: "#d97706",
-    path: "/admin/finance-reports/bulk-credit-notes",
-    permissionPath: "/admin/finance-reports",
-    adminOnly: true,
-  },
-  {
-    key: "official_documents",
-    titleKey: "Official Documents (Memos)",
-    descriptionKey: "Back-office reference memo library for Credit Notes",
-    icon: FolderLock,
-    iconColor: "#475569",
-    bgColor: "rgba(71,85,105,0.08)",
-    accentColor: "#475569",
-    path: "/admin/official-documents",
-    permissionPath: "/admin/finance-reports",
-    adminOnly: true,
-  },
+  // Temporarily disabled — bulk credit note creation & official documents
+  // {
+  //   key: "bulk_credit_notes",
+  //   titleKey: "Bulk Credit Notes",
+  //   descriptionKey: "Generate credit notes for multiple selected PAID invoices",
+  //   icon: FileMinus,
+  //   iconColor: "#d97706",
+  //   bgColor: "rgba(217,119,6,0.08)",
+  //   accentColor: "#d97706",
+  //   path: "/admin/finance-reports/bulk-credit-notes",
+  //   permissionPath: "/admin/finance-reports",
+  //   adminOnly: true,
+  // },
+  // {
+  //   key: "official_documents",
+  //   titleKey: "Official Documents (Memos)",
+  //   descriptionKey: "Back-office reference memo library for Credit Notes",
+  //   icon: FolderLock,
+  //   iconColor: "#475569",
+  //   bgColor: "rgba(71,85,105,0.08)",
+  //   accentColor: "#475569",
+  //   path: "/admin/official-documents",
+  //   permissionPath: "/admin/finance-reports",
+  //   adminOnly: true,
+  // },
 ];
 
 const FinanceManagement = () => {

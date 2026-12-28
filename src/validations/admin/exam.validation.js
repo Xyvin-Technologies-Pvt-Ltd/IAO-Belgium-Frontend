@@ -27,6 +27,7 @@ export const examSchema = z.object({
   deadline: z.string().optional().nullable().default(""),
   teachers: z.array(z.string()).optional().default([]),
   parent_exam: z.string().optional().nullable().default(""),
+  parent_legacy_exam_name: z.string().optional().nullable().default(""),
   is_resit: z.boolean().optional(),
 }).refine((data) => {
   if (data.passing_type === "marks") {

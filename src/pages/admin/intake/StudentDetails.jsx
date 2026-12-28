@@ -1,12 +1,13 @@
 import EditStudentDialog from "@/components/admin/student/EditStudentDialog";
-import { Pencil, Download, FileMinus, MoreVertical, Eye } from "lucide-react";
+import { Pencil, Download, MoreVertical, Eye } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import CreateCreditNoteDialog from "@/pages/admin/finance-management/components/CreateCreditNoteDialog";
+// Temporarily disabled — credit note creation
+// import CreateCreditNoteDialog from "@/pages/admin/finance-management/components/CreateCreditNoteDialog";
 import CreditNoteDetailsDialog from "@/pages/admin/finance-management/components/CreditNoteDetailsDialog";
 import StudentCreditNoteDocumentsTab from "./StudentCreditNoteDocumentsTab";
 // import StudentPriceAdjustmentsTab from "./StudentPriceAdjustmentsTab";
@@ -101,7 +102,8 @@ const StudentDetails = () => {
   const [selectedAttemptId, setSelectedAttemptId] = useState(null);
   const [filter, setFilter] = useState({ year: 1 });
   const [reattemptModule, setReattemptModule] = useState(null);
-  const [creditNoteInvoiceId, setCreditNoteInvoiceId] = useState(null);
+  // Temporarily disabled — credit note creation
+  // const [creditNoteInvoiceId, setCreditNoteInvoiceId] = useState(null);
   const [selectedCreditNote, setSelectedCreditNote] = useState(null);
   const [paymentsPage, setPaymentsPage] = useState(1);
   const [paymentsRowsPerPage, setPaymentsRowsPerPage] = useState(10);
@@ -1041,11 +1043,12 @@ const StudentDetails = () => {
                           {(() => {
                             const canView = canViewDocument(item);
                             const isCn = item.doc_type === "credit_note";
-                            const canCreateCn =
-                              item.doc_type === "invoice" &&
-                              item.status === "paid" &&
-                              !item.has_credit_note;
-                            if (!canView && !canCreateCn && !isCn) return null;
+                            // Temporarily disabled — credit note creation
+                            // const canCreateCn =
+                            //   item.doc_type === "invoice" &&
+                            //   item.status === "paid" &&
+                            //   !item.has_credit_note;
+                            if (!canView && !isCn) return null;
                             return (
                               <DropdownMenu>
                                 <DropdownMenuTrigger asChild>
@@ -1078,6 +1081,7 @@ const StudentDetails = () => {
                                         : t("studentManagement.details.viewInvoice", "View expense note")}
                                     </DropdownMenuItem>
                                   )}
+                                  {/* Temporarily disabled — credit note creation
                                   {canCreateCn && (
                                     <DropdownMenuItem
                                       onClick={() => setCreditNoteInvoiceId(item._id)}
@@ -1087,6 +1091,7 @@ const StudentDetails = () => {
                                       {t("creditNote.createTitle", "Create Credit Note")}
                                     </DropdownMenuItem>
                                   )}
+                                  */}
                                 </DropdownMenuContent>
                               </DropdownMenu>
                             );
@@ -1385,12 +1390,14 @@ const StudentDetails = () => {
       )}
       */}
 
+      {/* Temporarily disabled — credit note creation
       <CreateCreditNoteDialog
         open={Boolean(creditNoteInvoiceId)}
         onOpenChange={(open) => !open && setCreditNoteInvoiceId(null)}
         invoiceId={creditNoteInvoiceId}
         onSuccess={() => refetchInvoices()}
       />
+      */}
 
       <CreditNoteDetailsDialog
         open={Boolean(selectedCreditNote)}

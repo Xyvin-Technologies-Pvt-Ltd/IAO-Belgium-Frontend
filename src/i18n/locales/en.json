@@ -181,7 +181,9 @@
       "usedViaKmo": "Used via KMO",
       "usedViaLocationSwitch": "Used via location switch",
       "approved": "Approved",
-      "rejected": "Rejected"
+      "rejected": "Rejected",
+      "compensableFail": "Compensable Fail",
+      "adminFollowupRequired": "Further administrative follow-up required"
     },
     "file": "File",
     "actions": "Actions",

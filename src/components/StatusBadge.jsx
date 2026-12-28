@@ -61,6 +61,7 @@ const statusVariants = {
   passed: "text-green-600",
   pass: "text-green-600",
   compensable_fail: "text-amber-600 dark:text-amber-400",
+  admin_followup_required: "text-rose-700 dark:text-rose-400",
   fail: "text-red-600",
   failed: "text-red-600 dark:text-red-400",
   started: "text-indigo-600",
@@ -240,6 +241,11 @@ const StatusBadge = ({ status }) => {
     displayText = t("common.status.revoked", "Revoked");
   } else if (status === "compensable_fail") {
     displayText = t("common.status.compensableFail", "Compensable Fail");
+  } else if (status === "admin_followup_required") {
+    displayText = t(
+      "common.status.adminFollowupRequired",
+      "Further administrative follow-up required"
+    );
   } else if (status === "expired") {
     displayText = t("common.status.expired", "Expired");
   } else {
