@@ -135,11 +135,13 @@ const PreviousResultsTab = () => {
           const resultLabel =
             row.result === "compensable_fail"
               ? "Compensable Fail"
-              : row.result === "pass"
-                ? "Pass"
-                : row.result === "fail"
-                  ? "Fail"
-                  : "";
+              : row.result === "admin_followup_required"
+                ? "Further administrative follow-up required"
+                : row.result === "pass"
+                  ? "Pass"
+                  : row.result === "fail"
+                    ? "Fail"
+                    : "";
           return [
             esc(studentName),
             esc(row.student?.uid),
@@ -247,6 +249,12 @@ const PreviousResultsTab = () => {
                 {t("common.status.compensableFail", "Compensable Fail")}
               </SelectItem>
               <SelectItem value="fail">{t("common.fail", "Fail")}</SelectItem>
+              <SelectItem value="admin_followup_required">
+                {t(
+                  "common.status.adminFollowupRequired",
+                  "Further administrative follow-up required",
+                )}
+              </SelectItem>
             </SelectContent>
           </Select>
         </div>
