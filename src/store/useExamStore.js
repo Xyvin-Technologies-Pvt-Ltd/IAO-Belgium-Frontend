@@ -379,6 +379,12 @@ export const useSetStudentPracticalScoreAdmin = () => {
       queryClient.invalidateQueries({
         queryKey: ["admin-practical-student-detail"],
       });
+      queryClient.invalidateQueries({
+        queryKey: ["admin-legacy-practical-results"],
+      });
+      queryClient.invalidateQueries({
+        queryKey: ["student-exams"],
+      });
       toast.success(response?.message || "Result saved successfully");
     },
     onError: (error) => {

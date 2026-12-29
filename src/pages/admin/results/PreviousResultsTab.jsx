@@ -472,6 +472,7 @@ const PreviousResultsTab = () => {
 
       <PreviousResultDetailDialog
         row={selectedRow}
+        canModify={canModify}
         onClose={() => setSelectedRow(null)}
       />
     </div>
