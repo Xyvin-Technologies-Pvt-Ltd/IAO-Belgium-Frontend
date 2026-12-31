@@ -58,6 +58,15 @@ const QuestionBanks = lazyRouteComponent(() => import("@/pages/admin/question-ba
 const QuestionBankDetail = lazyRouteComponent(() => import("@/pages/admin/question-bank/QuestionBankDetail"));
 const Exams = lazyRouteComponent(() => import("@/pages/admin/exam"));
 const ExamDetail = lazyRouteComponent(() => import("@/pages/admin/exam/ExamDetail"));
+const EvaluationTemplatesPage = lazyRouteComponent(() =>
+  import("@/pages/admin/evaluation/EvaluationTemplatesPage")
+);
+const EvaluationTemplateBuilderPage = lazyRouteComponent(() =>
+  import("@/pages/admin/evaluation/EvaluationTemplateBuilderPage")
+);
+const EvaluationTemplatePreviewPage = lazyRouteComponent(() =>
+  import("@/pages/admin/evaluation/EvaluationTemplatePreviewPage")
+);
 const ResitPlanningPage = lazyRouteComponent(() => import("@/pages/admin/exam/ResitPlanning"));
 const ResitPlanningDetailPage = lazyRouteComponent(() => import("@/pages/admin/exam/ResitPlanningDetail"));
 const AttendenceView = lazyRouteComponent(() => import("@/pages/admin/student/AttendenceView"));
@@ -555,6 +564,27 @@ export const adminRoutes = [
     component: withPermissionProtection(
       ExamDetail,
       "/admin/examination/exams",
+    ),
+  },
+  {
+    path: "/admin/examination/evaluation-templates",
+    component: withPermissionProtection(
+      EvaluationTemplatesPage,
+      "/admin/examination/evaluation-templates",
+    ),
+  },
+  {
+    path: "/admin/examination/evaluation-templates/$id",
+    component: withPermissionProtection(
+      EvaluationTemplateBuilderPage,
+      "/admin/examination/evaluation-templates",
+    ),
+  },
+  {
+    path: "/admin/examination/evaluation-templates/$id/preview",
+    component: withPermissionProtection(
+      EvaluationTemplatePreviewPage,
+      "/admin/examination/evaluation-templates",
     ),
   },
   {

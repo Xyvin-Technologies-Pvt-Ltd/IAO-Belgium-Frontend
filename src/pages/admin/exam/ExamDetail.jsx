@@ -17,6 +17,7 @@ import ExamForm from "@/components/admin/exam/ExamForm";
 import { toast } from "sonner";
 import { useCanModify } from "@/hooks/useCanModify";
 import FeedbackInstructionsEditor from "@/components/admin/exam/FeedbackInstructionsEditor";
+import EvaluationTemplateLinker from "@/components/admin/exam/EvaluationTemplateLinker";
 
 const ExamDetail = () => {
   const { t } = useTranslation();
@@ -247,7 +248,10 @@ const ExamDetail = () => {
       )}
 
       {exam.type === "practical" && canModify && (
-        <FeedbackInstructionsEditor exam={exam} onSaved={refetch} />
+        <div className="space-y-4">
+          <EvaluationTemplateLinker exam={exam} onSaved={refetch} />
+          <FeedbackInstructionsEditor exam={exam} onSaved={refetch} />
+        </div>
       )}
 
       {exam.description && (

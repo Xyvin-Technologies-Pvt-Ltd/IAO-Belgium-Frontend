@@ -12,6 +12,7 @@ const OtherExamList = lazyRouteComponent(() => import("@/pages/teacher/exam/Othe
 const OtherExamDetail = lazyRouteComponent(() => import("@/pages/teacher/exam/OtherExamDetail"));
 const PracticalExamList = lazyRouteComponent(() => import("@/pages/teacher/exam/PracticalExamList"));
 const PracticalExamDetail = lazyRouteComponent(() => import("@/pages/teacher/exam/PracticalExamDetail"));
+const PracticalExamEvaluationPage = lazyRouteComponent(() => import("@/pages/teacher/exam/PracticalExamEvaluationPage"));
 const ExamDetail = lazyRouteComponent(() => import("@/pages/teacher/exam/ExamDetail"));
 const TeacherNotifications = lazyRouteComponent(() => import("@/pages/teacher/notification"));
 const TeacherNotificationDetail = lazyRouteComponent(() => import("@/pages/teacher/notification/NotificationDetail"));
@@ -48,6 +49,10 @@ export const teacherRoutes = [
   { path: "/teacher/exams", component: ExamList },
   { path: "/teacher/practical-exams", component: PracticalExamList },
   { path: "/teacher/practical-exams/$id", component: PracticalExamDetail },
+  {
+    path: "/teacher/practical-exams/$id/evaluate/$applicationId",
+    component: PracticalExamEvaluationPage,
+  },
   { path: "/teacher/other-exams", component: OtherExamList },
   { path: "/teacher/other-exams/$exam_id", component: OtherExamDetail },
   { path: "/teacher/exams/$exam_id/$planning_id", component: ExamDetail },

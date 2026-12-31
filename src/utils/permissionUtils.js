@@ -148,6 +148,10 @@ const SIDEBAR_PERMISSIONS = {
     "operations_management_view",
     "operations_management_modify",
   ],
+  "/admin/examination/evaluation-templates": [
+    "operations_management_view",
+    "operations_management_modify",
+  ],
   "/admin/examination/resit-planning": [
     "operations_management_view",
     "operations_management_modify",

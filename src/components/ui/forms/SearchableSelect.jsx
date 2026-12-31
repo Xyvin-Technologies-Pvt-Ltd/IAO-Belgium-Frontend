@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { SearchIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useDebounce } from "@/hooks/useDebounce";
@@ -28,6 +28,7 @@ const SearchableSelect = ({
   disabled = false,
   isLoading = false,
   renderItem = null, // optional: (item) => ReactNode
+  triggerClassName,
 }) => {
   const [isOpen, setIsOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
@@ -57,10 +58,25 @@ const SearchableSelect = ({
     }
   };
 
-  const showEmptyState = !isLoading && items.length === 0;
-  const hasSelectedItem = Boolean(
-    value && items?.some((item) => String(item._id) === String(value)),
-  );
+  const displayedItems = useMemo(() => {
+    if (onSearch) return items;
+    const q = searchTerm.trim().toLowerCase();
+    if (!q) return items;
+    return items.filter((item) => {
+      const hay = `${item.name ?? ""} ${item.searchText ?? ""}`.toLowerCase();
+      return hay.includes(q);
+    });
+  }, [items, onSearch, searchTerm]);
+
+  const showEmptyState = !isLoading && displayedItems.length === 0;
+  const selectedItem = value
+    ? items?.find((item) => String(item._id) === String(value))
+    : null;
+  const hasSelectedItem = Boolean(selectedItem);
+  const selectedItemFilteredOut =
+    !onSearch &&
+    selectedItem &&
+    !displayedItems.some((item) => String(item._id) === String(selectedItem._id));
 
   return (
     <div className={cn("min-w-0 space-y-2", className)}>
@@ -86,6 +102,7 @@ const SearchableSelect = ({
           className={cn(
             "w-full min-w-0 overflow-hidden [&_[data-slot=select-value]]:block [&_[data-slot=select-value]]:truncate",
             error && "border-destructive aria-invalid:ring-destructive/20",
+            triggerClassName,
           )}
         >
           <SelectValue placeholder={placeholder} />
@@ -127,15 +144,26 @@ const SearchableSelect = ({
             </div>
           )}
 
+          {/* Keep selected item mounted during local search so trigger label stays visible */}
+          {selectedItemFilteredOut && (
+            <SelectItem
+              key={`__selected_${selectedItem._id}`}
+              value={String(selectedItem._id)}
+              className="hidden"
+            >
+              {renderItem ? renderItem(selectedItem) : selectedItem.name}
+            </SelectItem>
+          )}
+
           {/* Options */}
-          {items.length > 0 && (
+          {displayedItems.length > 0 && (
             <div className="max-h-60 overflow-y-auto" onScroll={handleScroll}>
               {isLoading && (
                 <div className="p-2 text-sm text-muted-foreground text-center border-b border-border">
                   Loading...
                 </div>
               )}
-              {items.map((item) => (
+              {displayedItems.map((item) => (
                 <SelectItem
                   key={item._id}
                   value={String(item._id)}
