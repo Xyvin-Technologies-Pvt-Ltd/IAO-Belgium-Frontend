@@ -179,7 +179,6 @@
       "rejected": "Rejeté",
       "revoked": "Révoqué",
       "expired": "Expiré",
-      "compensableFail": "Échec compensable",
       "adminFollowupRequired": "Suivi administratif supplémentaire requis"
     },
     "file": "fichier",

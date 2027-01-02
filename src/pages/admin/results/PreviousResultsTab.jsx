@@ -47,7 +47,6 @@ const formatTeachers = (teachers = []) =>
 
 const ELIGIBLE_LEGACY_RESULTS = new Set([
   "fail",
-  "compensable_fail",
   "admin_followup_required",
 ]);
 
@@ -191,15 +190,13 @@ const PreviousResultsTab = () => {
         ...exportResults.map((row) => {
           const studentName = `${row.student?.first_name || ""} ${row.student?.last_name || ""}`.trim();
           const resultLabel =
-            row.result === "compensable_fail"
-              ? "Compensable Fail"
-              : row.result === "admin_followup_required"
-                ? "Further administrative follow-up required"
-                : row.result === "pass"
-                  ? "Pass"
-                  : row.result === "fail"
-                    ? "Fail"
-                    : "";
+            row.result === "admin_followup_required"
+              ? "Further administrative follow-up required"
+              : row.result === "pass"
+                ? "Pass"
+                : row.result === "fail"
+                  ? "Fail"
+                  : "";
           return [
             esc(studentName),
             esc(row.student?.uid),
@@ -310,9 +307,6 @@ const PreviousResultsTab = () => {
                 {t("resultsManagement.filter.allStatuses", "All Statuses")}
               </SelectItem>
               <SelectItem value="pass">{t("common.pass", "Pass")}</SelectItem>
-              <SelectItem value="compensable_fail">
-                {t("common.status.compensableFail", "Compensable Fail")}
-              </SelectItem>
               <SelectItem value="fail">{t("common.fail", "Fail")}</SelectItem>
               <SelectItem value="admin_followup_required">
                 {t(

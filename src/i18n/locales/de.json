@@ -178,7 +178,6 @@
       "rejected": "Abgelehnt",
       "revoked": "Widerrufen",
       "expired": "Abgelaufen",
-      "compensableFail": "Ausgleichbares Nichtbestehen",
       "adminFollowupRequired": "Weitere administrative Nachverfolgung erforderlich"
     },
     "file": "Datei",

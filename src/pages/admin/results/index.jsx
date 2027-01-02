@@ -3,9 +3,8 @@ import { useTranslation } from "react-i18next";
 import OnlineResultsTab from "./OnlineResultsTab";
 import PracticalResultsTab from "./PracticalResultsTab";
 import PreviousResultsTab from "./PreviousResultsTab";
-import GraduatedResultsTab from "./GraduatedResultsTab";
 
-const VALID_TABS = new Set(["online", "practical", "previous", "graduated"]);
+const VALID_TABS = new Set(["online", "practical", "previous"]);
 
 const Results = () => {
   const { t } = useTranslation();
@@ -54,10 +53,6 @@ const Results = () => {
             key: "previous",
             label: t("resultsManagement.tabs.previous", "Previous Exam Results"),
           },
-          {
-            key: "graduated",
-            label: t("resultsManagement.tabs.graduated", "Graduated Results"),
-          },
         ].map((tab) => (
           <button
             key={tab.key}
@@ -79,8 +74,6 @@ const Results = () => {
           <OnlineResultsTab />
         ) : activeTab === "practical" ? (
           <PracticalResultsTab />
-        ) : activeTab === "graduated" ? (
-          <GraduatedResultsTab />
         ) : (
           <PreviousResultsTab />
         )}
