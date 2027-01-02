@@ -183,7 +183,6 @@
       "usedViaLocationSwitch": "Used via location switch",
       "approved": "Approved",
       "rejected": "Rejected",
-      "compensableFail": "Compensable Fail",
       "adminFollowupRequired": "Further administrative follow-up required"
     },
     "file": "File",
