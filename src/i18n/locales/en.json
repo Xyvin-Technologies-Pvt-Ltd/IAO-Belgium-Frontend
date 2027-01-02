@@ -73,6 +73,7 @@
       "examination": "Examination",
       "questionBanks": "Question Banks",
       "exams": "Exams",
+      "evaluationTemplates": "Evaluation Templates",
       "resitPlanning": "Resit planning",
       "results": "Results",
       "createInvoice": "Create Custom Expense Note",
@@ -182,7 +183,6 @@
       "usedViaLocationSwitch": "Used via location switch",
       "approved": "Approved",
       "rejected": "Rejected",
-      "compensableFail": "Compensable Fail",
       "adminFollowupRequired": "Further administrative follow-up required"
     },
     "file": "File",

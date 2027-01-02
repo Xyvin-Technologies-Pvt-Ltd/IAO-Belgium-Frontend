@@ -70,6 +70,7 @@
       "examination": "Examens",
       "questionBanks": "Vragenbanken",
       "exams": "Examens",
+      "evaluationTemplates": "Evaluatiesjablonen",
       "results": "Resultaten",
       "createInvoice": "Aangepaste kostennota aanmaken",
       "proformaInvoices": "Pro-formakostennota’s voor docenten",
@@ -180,7 +181,6 @@
       "rejected": "Afgewezen",
       "revoked": "Ingetrokken",
       "expired": "Verlopen",
-      "compensableFail": "Compenseerbare onvoldoende",
       "adminFollowupRequired": "Verdere administratieve opvolging vereist"
     },
     "file": "bestand",

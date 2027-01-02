@@ -104,6 +104,12 @@ export const getAdminSidebarData = (t, userPermissions = []) => {
                 url: "/admin/examination/exams",
               },
               {
+                title: t("sidebar.admin.evaluationTemplates", {
+                  defaultValue: "Evaluation Templates",
+                }),
+                url: "/admin/examination/evaluation-templates",
+              },
+              {
                 title: t("sidebar.admin.resitPlanning", "Resit planning"),
                 url: "/admin/examination/resit-planning",
               },

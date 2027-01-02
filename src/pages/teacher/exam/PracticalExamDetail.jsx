@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useParams } from "@tanstack/react-router";
+import { useNavigate, useParams } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import {
   Table,
@@ -43,6 +43,7 @@ const PracticalExamDetail = () => {
   const { t } = useTranslation();
   const params = useParams({ strict: false });
   const id = params.id;
+  const navigate = useNavigate();
   const { updateBreadcrumbs } = useBreadcrumb();
   const [page, setPage] = useState(1);
   const [rowsPerPage, setRowsPerPage] = useState(10);
@@ -369,6 +370,13 @@ const PracticalExamDetail = () => {
                         toast.error(t("exam.messages.acceptAssignmentFirst", "Please accept your teacher assignment first before providing feedback."));
                         return;
                       }
+                      if (exam.evaluation_template?._id || exam.evaluation_template) {
+                        navigate({
+                          to: "/teacher/practical-exams/$id/evaluate/$applicationId",
+                          params: { id, applicationId: item.student._id },
+                        });
+                        return;
+                      }
                       setSelectedStudent(item.student);
                     }}
                   >
@@ -383,7 +391,9 @@ const PracticalExamDetail = () => {
                       </div>
                     </TableCell>
                     <TableCell className="text-center">
-                      {item.my_feedback?.status ? (
+                      {item.shared_evaluation?.status ? (
+                        <StatusBadge status={item.shared_evaluation.status} />
+                      ) : item.my_feedback?.status ? (
                         <StatusBadge status={item.my_feedback.status} />
                       ) : (
                         <span className="text-xs text-muted-foreground">

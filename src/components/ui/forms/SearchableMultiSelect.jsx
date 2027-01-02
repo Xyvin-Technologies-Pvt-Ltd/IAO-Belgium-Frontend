@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo, useRef } from "react";
 import { SearchIcon, X, Check, ChevronDown } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useDebounce } from "@/hooks/useDebounce";
@@ -18,10 +18,21 @@ const SearchableMultiSelect = ({
   className,
   disabled = false,
   isLoading = false,
+  wrapItems = false,
 }) => {
+  const containerRef = useRef(null);
   const [searchTerm, setSearchTerm] = useState("");
   const [isOpen, setIsOpen] = useState(false);
   const debouncedSearchTerm = useDebounce(searchTerm, 300);
+
+  const displayedItems = useMemo(() => {
+    if (onSearch) return items;
+    const q = searchTerm.trim().toLowerCase();
+    if (!q) return items;
+    return items.filter((item) =>
+      String(item.name ?? "").toLowerCase().includes(q)
+    );
+  }, [items, onSearch, searchTerm]);
 
   // Call onSearch when debounced search term changes
   useEffect(() => {
@@ -57,27 +68,25 @@ const SearchableMultiSelect = ({
     onChange(newSelected);
   };
 
-  const handleClickOutside = (e) => {
-    if (!e.target.closest('.searchable-multiselect')) {
-      setIsOpen(false);
-      setSearchTerm("");
-    }
-  };
-
   useEffect(() => {
+    const handleClickOutside = (e) => {
+      if (containerRef.current && !containerRef.current.contains(e.target)) {
+        setIsOpen(false);
+        setSearchTerm("");
+      }
+    };
+
     if (isOpen) {
-      document.addEventListener('click', handleClickOutside);
-    } else {
-      document.removeEventListener('click', handleClickOutside);
+      document.addEventListener("click", handleClickOutside);
     }
-    
+
     return () => {
-      document.removeEventListener('click', handleClickOutside);
+      document.removeEventListener("click", handleClickOutside);
     };
   }, [isOpen]);
 
   return (
-    <div className={cn("space-y-2 searchable-multiselect", className)}>
+    <div ref={containerRef} className={cn("space-y-2 searchable-multiselect", className)}>
       {label && (
         <Label
           className={
@@ -108,21 +117,29 @@ const SearchableMultiSelect = ({
                 <Badge
                   key={item._id}
                   variant="secondary"
-                  className="text-xs flex items-center gap-1 max-w-full min-w-0 shrink overflow-hidden rounded-md"
+                  className={cn(
+                    "text-xs flex items-center gap-1 max-w-full min-w-0 shrink overflow-hidden rounded-md",
+                    wrapItems && "whitespace-normal break-words text-left py-1"
+                  )}
                 >
-                  <span className="truncate" title={item.name}>
+                  <span
+                    className={wrapItems ? "whitespace-normal break-words" : "truncate"}
+                    title={item.name}
+                  >
                     {item.name}
                   </span>
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      handleRemove(item._id);
-                    }}
-                    className="shrink-0 hover:bg-destructive/20 rounded-full p-0.5"
-                  >
-                    <X className="h-3 w-3" />
-                  </button>
+                  {!disabled && (
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleRemove(item._id);
+                      }}
+                      className="shrink-0 hover:bg-destructive/20 rounded-full p-0.5"
+                    >
+                      <X className="h-3 w-3" />
+                    </button>
+                  )}
                 </Badge>
               ))
             )}
@@ -154,15 +171,15 @@ const SearchableMultiSelect = ({
               </div>
             )}
 
-            {!isLoading && items.length === 0 && (
+            {!isLoading && displayedItems.length === 0 && (
               <div className="p-2 text-sm text-muted-foreground text-center">
                 No options found
               </div>
             )}
 
-            {!isLoading && items.length > 0 && (
+            {!isLoading && displayedItems.length > 0 && (
               <div className="max-h-60 overflow-y-auto">
-                {items.map((item) => {
+                {displayedItems.map((item) => {
                   const isSelected = selected.some(s => s._id === item._id);
                   return (
                     <button
@@ -176,7 +193,13 @@ const SearchableMultiSelect = ({
                         isSelected && "bg-accent/50"
                       )}
                     >
-                      <span className="truncate flex-1 min-w-0" title={item.name}>
+                      <span
+                        className={cn(
+                          "flex-1 min-w-0",
+                          wrapItems ? "whitespace-normal break-words" : "truncate"
+                        )}
+                        title={item.name}
+                      >
                         {item.name}
                       </span>
                       {isSelected && <Check className="h-4 w-4 shrink-0" />}

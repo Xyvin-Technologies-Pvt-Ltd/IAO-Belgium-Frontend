@@ -69,6 +69,7 @@
       "examination": "Prüfungen",
       "questionBanks": "Fragenbanken",
       "exams": "Prüfungen",
+      "evaluationTemplates": "Bewertungsvorlagen",
       "results": "Ergebnisse",
       "createInvoice": "Benutzerdefinierte Kostenaufstellung erstellen",
       "proformaInvoices": "Pro-forma-Kostenaufstellungen für Dozenten",
@@ -178,7 +179,6 @@
       "rejected": "Abgelehnt",
       "revoked": "Widerrufen",
       "expired": "Abgelaufen",
-      "compensableFail": "Ausgleichbares Nichtbestehen",
       "adminFollowupRequired": "Weitere administrative Nachverfolgung erforderlich"
     },
     "file": "Datei",
